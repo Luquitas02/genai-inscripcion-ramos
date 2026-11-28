@@ -60,7 +60,7 @@
 \raggedright
 
 % ---------------------------------------------------------------- cabecera
-{\Large\bfseries \PEND{título con el resultado principal: el Intérprete ajustado con QLoRA ... contra ... del D3 en 239 casos sellados}}\\[0.8mm]
+{\Large\bfseries Ajustar solo al Intérprete con QLoRA sube el sistema de agentes de 199 a 224 aciertos en 239 casos sellados}\\[0.8mm]
 {\footnotesize\color{gris}%
 \textbf{Deliverable 4} · Generative Artificial Intelligence (580694) · Universidad de Concepción · 30 de noviembre de 2026\\
 \textbf{Grupo 3:} Joaquín Sepúlveda · Renato Saavedra · Lucas Saldivia \quad\textbullet\quad
@@ -207,28 +207,28 @@ de entrenamiento. Período: la prosa dice cuándo y eso decide la respuesta.\\
 \cmidrule(lr){3-5}
 acierto conjunto & (60) & período act. & período próx. & otras & \textbf{239} \\
 \midrule
-baseline few-shot (D1)   & \PEND{} & & & & \\
-sistema del D2           & & & & & \\
-sistema del D3 (v4)      & & & & & \\
+baseline few-shot (D1)   & 11 & 7 & 31 & 10 & 59 \\
+sistema del D2           & 37 & 16 & 19 & 47 & 119 \\
+sistema del D3 (v4)      & 51 & 38 & 53 & 57 & 199 \\
 \rowcolor{fondo}
-\textbf{D4, Intérprete ajustado} & & & & & \\
-control: D3 con 27 ejemplos más & & & & & \\
+\textbf{D4, Intérprete ajustado} & \textbf{55} & \textbf{56} & \textbf{54} & \textbf{59} & \textbf{224} \\
+control: D3 con 27 ejemplos más & 54 & 53 & 49 & 58 & 214 \\
 regla fija, sin modelo   & 38 & 26 & 0 & 31 & 95 \\
 \bottomrule
 \end{tabular}\par}
 
 \vspace{1mm}
-\destaque{\footnotesize \PEND{D4 contra D3: gana ..., pierde ..., McNemar exacto p = .... D4 contra el control: ...}}
+\destaque{\footnotesize \textbf{D4 contra D3} en los mismos 239 casos. El D4 acierta 26 que el D3 falla y falla 1 que el D3 acierta, McNemar exacto bilateral $p = 4{,}2\cdot10^{-7}$. 18 de esos 26 son mensajes que nombran el período actual con sus palabras. \textbf{D4 contra el control} gana 11 y pierde 1, $p = 0{,}006$.}
 
 \vspace{0.4mm}
 {\footnotesize
 \textbf{El control} es el D3 con el mismo prompt y 27 ejemplos de los datos de entrenamiento,
 los que caben bajo 3.600 tokens. Ve en el prompt los datos que el ajuste ve en los pesos.
-\PEND{lectura del período del Intérprete, estricto, lo que no se rompió}\par}
+El control también mejora al D3 (214), así que parte de la ganancia viene de mostrar más ejemplos. El ajuste llega más lejos sin alargar el prompt, con 3.296 tokens por caso contra 6.130 del control. El Intérprete ajustado leyó bien el período en los 239 casos (D3 212, control 227) y el ramo y el período juntos en 220 (D3 184). No dejó respuestas ilegibles ni casos sin ramo.\par}
 
 \seccion{Caso de falla}
 
-{\footnotesize \PEND{primer redactado, en orden de id, que el D4 falla; traza en el repositorio}\par}
+{\footnotesize \q buenas, estoy cursando calculo 2, podre tomar calculo 3 el proximo semestre o me falta algo?\q. Lo correcto es \q condicional\q. El Intérprete ajustado extrae bien \q calculo 3\q y \q el proximo semestre\q, y el Resolvedor elige Cálculo III. El Verificador, que no se ajustó, lo rechaza con el motivo \q el estudiante menciona cursar calculo 2, no calculo 3\q. El Intérprete obedece y entrega \q calculo 2\q, el Verificador acepta y T2 responde \q no, ya está cursada\q. El D3 y el control terminan en la misma respuesta. El ajuste enseñó al Intérprete a corregirse cuando lo rechazan, y por eso un rechazo equivocado lo arrastra. Traza en \cod{resultados/prueba\_d4/agentes}, caso 18 de los redactados.\par}
 
 \seccion{Cómo se midió}
 
