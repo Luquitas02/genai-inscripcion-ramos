@@ -1,0 +1,181 @@
+{
+ "n": 239,
+ "filas": {
+  "Baseline D1": {
+   "conjunto": 59,
+   "por_bloque": {
+    "plantilla": [
+     11,
+     60
+    ],
+    "inscrita_actual": [
+     7,
+     60
+    ],
+    "inscrita_proximo": [
+     31,
+     60
+    ],
+    "otros redactados": [
+     10,
+     59
+    ]
+   }
+  },
+  "D2": {
+   "conjunto": 119,
+   "por_bloque": {
+    "plantilla": [
+     37,
+     60
+    ],
+    "inscrita_actual": [
+     16,
+     60
+    ],
+    "inscrita_proximo": [
+     19,
+     60
+    ],
+    "otros redactados": [
+     47,
+     59
+    ]
+   }
+  },
+  "D3": {
+   "conjunto": 199,
+   "por_bloque": {
+    "plantilla": [
+     51,
+     60
+    ],
+    "inscrita_actual": [
+     38,
+     60
+    ],
+    "inscrita_proximo": [
+     53,
+     60
+    ],
+    "otros redactados": [
+     57,
+     59
+    ]
+   },
+   "estricto": 184,
+   "periodo_interprete": 212,
+   "casos_con_ilegibles": 1,
+   "sin_ramo": 1,
+   "casos_con_rechazo": 26,
+   "casos_con_revision_del_interprete": 26
+  },
+  "D4": {
+   "conjunto": 224,
+   "por_bloque": {
+    "plantilla": [
+     55,
+     60
+    ],
+    "inscrita_actual": [
+     56,
+     60
+    ],
+    "inscrita_proximo": [
+     54,
+     60
+    ],
+    "otros redactados": [
+     59,
+     59
+    ]
+   },
+   "estricto": 220,
+   "periodo_interprete": 239,
+   "casos_con_ilegibles": 0,
+   "sin_ramo": 0,
+   "casos_con_rechazo": 24,
+   "casos_con_revision_del_interprete": 24
+  },
+  "control": {
+   "conjunto": 214,
+   "por_bloque": {
+    "plantilla": [
+     54,
+     60
+    ],
+    "inscrita_actual": [
+     53,
+     60
+    ],
+    "inscrita_proximo": [
+     49,
+     60
+    ],
+    "otros redactados": [
+     58,
+     59
+    ]
+   },
+   "estricto": 204,
+   "periodo_interprete": 227,
+   "casos_con_ilegibles": 0,
+   "sin_ramo": 0,
+   "casos_con_rechazo": 20,
+   "casos_con_revision_del_interprete": 22
+  },
+  "Regla fija": {
+   "conjunto": 95,
+   "por_bloque": {
+    "plantilla": [
+     38,
+     60
+    ],
+    "inscrita_actual": [
+     26,
+     60
+    ],
+    "inscrita_proximo": [
+     0,
+     60
+    ],
+    "otros redactados": [
+     31,
+     59
+    ]
+   },
+   "estricto": 63
+  }
+ },
+ "comparaciones": {
+  "D4 contra D3": {
+   "gana": 26,
+   "pierde": 1,
+   "p": 4.172325134277344e-07,
+   "principal": true
+  },
+  "D4 contra control": {
+   "gana": 11,
+   "pierde": 1,
+   "p": 0.00634765625,
+   "principal": false
+  },
+  "control contra D3": {
+   "gana": 22,
+   "pierde": 7,
+   "p": 0.008130058646202087,
+   "principal": false
+  }
+ },
+ "d3_acierta_d4_falla": [
+  [
+   "d4_redactados",
+   "146"
+  ]
+ ],
+ "caso_de_falla": {
+  "conjunto": "d4_redactados",
+  "id": "18",
+  "id_d4": 18
+ }
+}
