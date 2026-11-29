@@ -79,15 +79,34 @@ def correr(modelo, i, ajustado, titulo, v, casos, prompts):
     return marcas
 
 
-def video(modelo):
-    v, casos, prompts = Verificador(), _casos(), O.cargar_prompts("completo")
-    todas = []
-    for i, ajustado, titulo in CORRIDAS:
-        todas += [m for m in correr(modelo, i, ajustado, titulo, v, casos, prompts) if m]
+_MARCAS = {}   # parte -> marcas, para el resumen del final del video
+
+
+def parte(modelo, k):
+    """Corre la corrida k de CORRIDAS (0 base, 1 ajustado, 2 falla). Una celda por parte en el
+    notebook, para que cada una lleve su texto explicativo antes."""
+    i, ajustado, titulo = CORRIDAS[k]
+    marcas = correr(modelo, i, ajustado, titulo, Verificador(), _casos(), O.cargar_prompts("completo"))
+    _MARCAS[k] = [m for m in marcas if m]
     _poner(modelo, True)
+    return _MARCAS[k]
+
+
+def resumen():
+    """Cuántas salidas del modelo, de las partes corridas, son iguales a la prueba sellada."""
+    todas = [m for k in sorted(_MARCAS) for m in _MARCAS[k]]
     iguales = sum(m == "= guardada" for m in todas)
-    print(f"{iguales} de {len(todas)} salidas del modelo iguales a la prueba sellada")
-    return iguales == len(todas)
+    faltan = [k for k in range(len(CORRIDAS)) if k not in _MARCAS]
+    print(f"{iguales} de {len(todas)} salidas del modelo iguales a la prueba sellada"
+          + (f"  (faltan las partes {faltan})" if faltan else ""))
+    return iguales == len(todas) and not faltan
+
+
+def video(modelo):
+    _MARCAS.clear()
+    for k in range(len(CORRIDAS)):
+        parte(modelo, k)
+    return resumen()
 
 
 def en_vivo(modelo, pregunta, historial_de=1, destino=RAIZ):
@@ -148,6 +167,15 @@ def _pruebas():
         crudos = [m["crudo"] for m in V.leer(TRAZA[ajustado], i) if m.get("crudo")]
         marcas = correr(ModeloRepetidor(crudos), i, ajustado, titulo, v, casos, prompts)
         ok &= bool(marcas) and all(m in ("", "= guardada") for m in marcas)
+    # parte() y resumen(), como las corre el notebook, celda por celda
+    _MARCAS.clear()
+    for k, (i, ajustado, _) in enumerate(CORRIDAS):
+        crudos = [m["crudo"] for m in V.leer(TRAZA[ajustado], i) if m.get("crudo")]
+        parte(ModeloRepetidor(crudos), k)
+    resumen_ok = resumen()
+    print("parte() y resumen() reproducen las trazas" if resumen_ok
+          else "[FALLA] parte() y resumen() no reproducen las trazas")
+    ok &= resumen_ok
     # los casos siguen siendo los que dicen las reglas del encabezado
     a = {k: [json.loads(l) for l in open(str(t).replace(".traza.", ".raw."), encoding="utf-8")]
          for k, t in TRAZA.items()}
