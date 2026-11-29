@@ -15,7 +15,7 @@ from pathlib import Path
 BASE = Path(__file__).resolve().parent.parent
 SALIDA = BASE / "demo_d4_colab.ipynb"
 REPO = "https://github.com/Luquitas02/genai-inscripcion-ramos"
-COMMIT = "22a0a50"          # trae scripts/demo_d4.py y las trazas de la prueba sellada
+COMMIT = "d5ffe78"          # trae scripts/demo_d4.py en partes y las trazas de la prueba sellada
 REPO_HF = "Lss02/phi35-mini-interprete-inscripcion-lora"
 REVISION = "99262ad193b13a1736601dcb48716e05b033bf63"
 SHA_ADAPTADOR = "2a88dfd091660d2e036e70fd1fb10aa20af21c285898cf8758b26b57be55c052"
@@ -37,12 +37,12 @@ Un solo Phi-3.5-mini en 4 bits con el adaptador de Hugging Face encima. Con el a
 el Intérprete es el base (sistema del D3), encendido es el ajustado (sistema del D4). El
 Resolvedor y el Verificador siempre corren con la base.
 
-La celda 4 corre la **misma entrada** con los dos Intérpretes y después el caso de falla. Cada
-salida del modelo se compara con la traza de la prueba sellada: con generación greedy debe decir
-`= guardada`. La celda 5 hace lo mismo con una pregunta escrita en el momento.
+Las partes 1 y 2 corren la **misma entrada** con los dos Intérpretes, y la parte 3 muestra un caso
+donde el D4 falla. Cada salida del modelo se compara con la traza de la prueba sellada. Con
+generación greedy, cada una debe decir `= guardada`. La parte 4 es una pregunta escrita en el
+momento.
 
-**Antes de grabar:** *Entorno de ejecución* → *Cambiar tipo* → **T4 GPU**, y correr las celdas
-1, 2 y 3 (unos 6 minutos). **Se graban las celdas 4 y 5.** Grabar a 1920x1080 para que se lea.
+Las celdas 1 a 3 preparan el entorno (unos 6 minutos) y se corren antes de grabar.
 """),
     code(f"""# 1 · repositorio y dependencias
 COMMIT = '{COMMIT}'
@@ -78,10 +78,62 @@ from modelo_d4 import ConAdaptador
 base = runner_d3.cargar_modelo('microsoft/Phi-3.5-mini-instruct')
 modelo = ConAdaptador(base, REPO_HF, etiqueta=f'A-lora-{REVISION[:7]}', revision=REVISION)
 print('listo:', modelo.nombre)"""),
-    code("""# 4 · DEMOSTRACIÓN: grabar esta celda
-demo_d4.video(modelo)"""),
-    code("""# 5 · una pregunta escrita en el momento, con el Intérprete base y con el ajustado (grabar).
-# Usa el historial del redactado 1 (cursa Administración). No tiene etiqueta: se ve la decisión.
+    md("""## Desde aquí se graba
+
+## Parte 1 · El Intérprete base (sistema del D3)
+
+Redactado 1 de la prueba sellada. El estudiante pregunta por Contabilidad General y de Costos
+"en este segundo semestre" y dice que está cursando Administración, su prerrequisito. Estamos en
+2026-2, así que "este segundo semestre" es el semestre **actual**.
+
+Respuesta correcta: **no**, porque Administración todavía no está aprobada (regla 580321).
+
+Mirar la línea 2. El Intérprete base copia bien la frase, pero la clasifica como `proximo`. Con ese
+período el motor de reglas supone que Administración ya estará aprobada y responde `condicional`.
+"""),
+    code("""# 4a · Intérprete base
+demo_d4.parte(modelo, 0)"""),
+    md("""## Parte 2 · El Intérprete ajustado (sistema del D4), la misma entrada
+
+La misma pregunta y el mismo historial, ahora con el adaptador QLoRA encendido. Solo cambia el
+Intérprete. El Resolvedor, el Verificador y el motor de reglas son los mismos de la parte 1.
+
+En la línea 2, el Intérprete ajustado clasifica "en este segundo semestre" como `actual`. El resto
+del camino es igual y la decisión pasa a **no / 580321**, la correcta.
+
+Este es el error que se buscó corregir. En la prueba sellada, el D4 gana 26 casos sobre el D3 y
+pierde 1 (224 contra 199 de 239).
+"""),
+    code("""# 4b · Intérprete ajustado
+demo_d4.parte(modelo, 1)"""),
+    md("""## Parte 3 · Un caso donde el D4 falla
+
+Redactado 18: "estoy cursando calculo 2, ¿podré tomar calculo 3 el próximo semestre?". La
+respuesta correcta es **condicional**, porque depende de aprobar Cálculo II.
+
+El Intérprete ajustado lee bien el ramo y el período (línea 2), y el Resolvedor elige Cálculo III.
+El error lo comete el Verificador, que en la línea 5 rechaza el ramo, aunque estaba bien. El rechazo
+vuelve al Intérprete, que cambia la consulta a "calculo 2". El sistema termina respondiendo sobre
+Cálculo II (**no**, ya la está cursando).
+
+El ajuste mejoró al Intérprete, pero no protege al sistema de los errores de otro agente.
+"""),
+    code("""# 4c · caso de falla
+demo_d4.parte(modelo, 2)"""),
+    md("""## Comprobación
+
+Cada salida del modelo de las tres partes se comparó con la traza guardada de la prueba sellada.
+Si todas dicen `= guardada`, lo que se vio en el video es lo que se midió en la prueba.
+"""),
+    code("""# 4d · resultado
+demo_d4.resumen()"""),
+    md("""## Parte 4 · Una pregunta escrita en el momento
+
+Una pregunta que no está en ningún conjunto de datos, sobre el historial del redactado 1 (el
+estudiante cursa Administración). Corre primero con el Intérprete base y después con el
+ajustado. Como no tiene etiqueta, se muestra la decisión de cada uno, sin marcar acierto.
+"""),
+    code("""# 5 · pregunta en vivo
 PREGUNTA = 'hola, ando con administración, ¿alcanzo a meter marketing todavía este semestre?'
 demo_d4.en_vivo(modelo, PREGUNTA)"""),
     code("""# 6 · después de grabar: baja la traza de la pregunta en vivo (no se graba)
