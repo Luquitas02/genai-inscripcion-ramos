@@ -197,13 +197,13 @@ lineal, 3 pasos de calentamiento, batch 2 por 4 de acumulación, fp16, pérdida 
 respuesta, semilla 20261114. 2 épocas, 322 pasos, 114 min en una
 Tesla T4 de Colab gratuita, 3,6 GB de memoria. Las dos épocas acertaron 55 de 60 en el piloto y
 la regla del protocolo desempató por la pérdida de validación (0,0127 en la primera y 0,0113 en
-la segunda), así que se publicó la segunda. En la segunda época la pérdida de entrenamiento baja
-a cerca de 0,002 y la de validación casi no cambia.\par}
+la segunda), así que se publicó la segunda.\par}
 
 \vspace{0.3mm}
 \begin{center}
-\IfFileExists{curvas_d4.png}{\includegraphics[width=0.8\columnwidth]{curvas_d4.png}}%
-{\fbox{\parbox[c][30mm][c]{0.8\columnwidth}{\centering\PEND{curvas de pérdida}}}}
+\IfFileExists{curvas_d4.png}{\includegraphics[width=0.9\columnwidth]{curvas_d4.png}}%
+{\fbox{\parbox[c][30mm][c]{0.8\columnwidth}{\centering\PEND{curvas de pérdida}}}}\\[-0.5mm]
+{\scriptsize\color{gris} En la época 2 la pérdida de entrenamiento baja a cerca de 0,002 y la de validación casi no cambia.\par}
 \end{center}
 
 \seccion{Resultados en 239 casos sellados}
