@@ -128,26 +128,27 @@ llamadas del Intérprete, el agente que lee la pregunta.\par}
 \end{tikzpicture}
 \end{center}
 
-{\footnotesize\color{gris} Relleno naranjo, el agente ajustado. Los tres agentes corren sobre
+{\footnotesize\color{gris} El agente ajustado va en naranjo. Los tres agentes corren sobre
 un solo Phi cargado una vez. El adaptador se apaga en las llamadas de B y C, que siguen con la
 base. Prompts sin cambios, cada uno en \cod{prompts/<agente>.md}.\par}
 
 \seccion{Por qué el Intérprete y por qué fine-tuning}
 
 {\footnotesize
-Las trazas del D3 tienen 34 errores en sus 330 casos de prueba. 14 son referencias ambiguas por
-construcción (\q gestión\q, \q electiva\q), donde la pregunta no alcanza para saber el ramo. 8 son
-del Resolvedor y una regla de una línea en código los corrige. 11 nacen en el Intérprete, en el
-período o en la mención, y 1 en el Verificador. Con prosa más variada (piloto, 60 casos de
-desarrollo) el D3 acierta 52 de 60. De sus 8 errores, 5 son del Intérprete: 4 de período
-(lee \q este segundo semestre\q\ como el próximo) y 1 de mención.
+Las trazas del D3 tienen 34 errores en sus 330 casos de prueba. Clasificados a mano en
+\cod{PLAN\_D4.md}, 14 son referencias ambiguas por construcción (\q gestión\q, \q electiva\q),
+donde la pregunta no alcanza para saber el ramo. Otros 8 son del Resolvedor, y una regla de una
+línea en código los corrige. Los 11 que nacen en el Intérprete son de período o de mención, y 1
+es del Verificador. Con prosa más variada (piloto, 60 casos de desarrollo) el D3 acierta 52 de
+60. De sus 8 errores, 4 son del Intérprete (3 de período, como \q este segundo semestre\q\ leído
+como el próximo, y 1 de mención), 1 del Verificador y 3 de la búsqueda o del Resolvedor.
 
-Con prompts el error baja, pero no desaparece. El prompt v3 del Intérprete define el período con
+Con prompts el error de período bajó solo en parte. El prompt v3 del Intérprete define el período con
 fechas, trae 4 ejemplos y pide copiar la frase antes de decidir, y aun así decide al revés con la
 frase copiada. Las versiones v5 y v6 del sistema cambiaron prompts y código y no superaron a la
 v4, la versión final del D3. Con 27 ejemplos más en el prompt (el control de la tabla), el período
 pasa de 212 a 227 bien leídos de 239, y no caben muchos más. Con 40 el prompt mide 4.031 tokens. Al generar pasa de 4.096, donde Phi-3.5 cambia la escala de posiciones (LongRoPE),
-y en nuestra configuración escribió basura en 20 de 60 casos. El modelo tiene que aprender a leer
+y en nuestra configuración dio salidas ilegibles en 20 de 60 casos. El modelo tiene que aprender a leer
 el período en la frase correcta, y la Lecture 8 asigna ese tipo de conducta al fine-tuning.\par}
 
 \seccion{Datos de entrenamiento}
@@ -173,14 +174,15 @@ del generador. Los mensajes los escribieron 21 subagentes de \textbf{Claude Opus
 \cod{claude-opus-5-5}) con una instrucción versionada. Cada uno declaró las palabras exactas del
 ramo y del período, y un script exigió que estuvieran literalmente en el mensaje, en los 1.260
 mensajes de prosa y de revisión. Un lector a ciegas (Claude Opus 5.5, que ve el mensaje y la
-lista de ramos, sin la etiqueta) coincidió con la etiqueta en 1.242. De los 18 desacuerdos, 1 se
-quitó de los datos y 17 quedaron. \textbf{Revisión a mano.} Dos integrantes revisaron 120 pares
-al azar, en dos muestras de 60 (30 cada uno por muestra). En la primera discreparon, uno marcó 0 de
-30 como incorrectas y el otro 7 de 30, 4 por apodos que no son nombres de ramo (\q estratégica\q, \q calidad\q) y 3 por
-mensajes mal redactados. En las 7 la etiqueta copia las palabras del mensaje. La regla fijada
-antes pedía, con 2 o más incorrectas, revisar 60 más y corregir la instrucción. Se revisaron 60
-más, con una opción nueva (\q suena raro pero se entiende\q), y dieron 0 incorrectas y 4 que
-suenan raro. La instrucción no se corrigió y los 7 pares quedaron en los datos.
+lista de ramos, sin la etiqueta) coincidió con la etiqueta en 1.242. De los 18
+desacuerdos, 1 se quitó de los datos y 17 quedaron. \textbf{Revisión a mano.} Dos integrantes
+revisaron 120 pares al azar, en dos muestras de 60, cada uno 30 pares distintos por muestra. En
+la primera, uno no marcó ninguno como incorrecto y el otro marcó 7, 4 por apodos que no son
+nombres de ramo (\q estratégica\q, \q calidad\q) y 3 por mensajes mal redactados. En los 7 la
+etiqueta copia las palabras del mensaje. La regla fijada antes pedía, con 2 o más incorrectos,
+revisar 60 más y corregir la instrucción. Se revisaron 60 más, con una opción nueva (\q suena raro
+pero se entiende\q), y dieron 0 incorrectos y 4 que suenan raro. La instrucción no se corrigió,
+lo que se aparta de esa regla, y los 7 pares quedaron en los datos.
 \textbf{Separación de la prueba} (\cod{separacion\_d4.py}). Ningún caso comparte
 historial y consulta con uno de prueba, y ninguna pregunta pasa de 0,85 de similitud (difflib)
 con una de prueba. El máximo es 0,848, después de quitar del entrenamiento las plantillas que lo
@@ -205,17 +207,16 @@ la segunda). Se publicó la segunda.\par}
 \begin{center}
 \IfFileExists{curvas_d4.png}{\includegraphics[width=0.9\columnwidth]{curvas_d4.png}}%
 {\fbox{\parbox[c][30mm][c]{0.8\columnwidth}{\centering\PEND{curvas de pérdida}}}}\\[-0.5mm]
-{\scriptsize\color{gris} Entrenamiento: media móvil de 11 pasos. Validación: cada 23 pasos, sobre
+{\scriptsize\color{gris} Entrenamiento: media móvil geométrica de 11 pasos. Validación: cada 23 pasos, sobre
 los 143 pares. En la época 2 la pérdida de entrenamiento baja a cerca de 0,002 y la de validación
 casi no cambia.\par}
 \end{center}
 
 \seccion{Resultados en 239 casos sellados}
 
-{\footnotesize Casos con decisión y regla correctas. La prueba se selló antes de generar los
-datos de entrenamiento. En las columnas \q este sem.\q\ y \q próximo\q\ el estudiante cursa el
-prerrequisito y pregunta por este semestre o por el próximo, y la respuesta depende del período. Son 120 de los 179 redactados, más que en la réplica del D3. En esa réplica
-el D3 acertó 91\,\%, y aquí 83\,\%. La regla fija no usa modelo y supone siempre el semestre actual.\\
+{\footnotesize Casos con decisión y regla correctas. En las columnas \q este sem.\q\ y \q próximo\q\ el estudiante cursa el
+prerrequisito y pregunta por este semestre o por el próximo, y la respuesta depende del período. Son 120 de los 179 redactados, más que en la réplica del D3, donde el D3
+acertó 164 de 180 (91\,\%). Aquí acierta 199 de 239 (83\,\%). La regla fija no usa modelo y supone siempre el semestre actual.\\
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
 & plantilla & \multicolumn{3}{c}{redactadas (179)} & \\
@@ -238,16 +239,15 @@ regla fija, sin modelo   & 38 & 26 & 0 & 31 & 95 \\
 \vspace{0.4mm}
 {\footnotesize
 \textbf{El control} es el D3 con el mismo prompt y 27 ejemplos tomados de los datos de
-entrenamiento, los que caben bajo 3.600 tokens. El ajuste se entrenó con 1.286. Con más ejemplos
-en el prompt, el control también mejora al D3 (214 contra 199, gana 22 y pierde 7,
+entrenamiento, los que caben bajo 3.600 tokens. El adaptador se entrenó con los 1.286 pares. Con
+más ejemplos en el prompt, el control también supera al D3 (214 contra 199, gana 22 y pierde 7,
 $p = 0{,}008$). El D4 acierta 224 con 3.296 tokens por caso, contra 6.130 del control. La primera lectura
 del Intérprete ajustado trae el período bien en 239 de 239 casos (D3 212, control 227). Con el
-sistema completo, ramo y período quedan bien en 220 (D3 184). No hubo respuestas ilegibles ni
-casos sin ramo.\par}
+sistema completo, ramo y período quedan bien en 220 (D3 184).\par}
 
 \seccion{Caso de falla}
 
-{\footnotesize \q buenas, estoy cursando calculo 2, podre tomar calculo 3 el proximo semestre o me falta algo?\q. Lo correcto es \q condicional\q. El Intérprete ajustado extrae bien \q calculo 3\q\ y \q el proximo semestre\q, y el Resolvedor elige Cálculo III. El Verificador, que no se ajustó, lo rechaza con el motivo \q el estudiante menciona cursar calculo 2, no calculo 3\q. El Intérprete cambia la consulta a \q calculo 2\q. Tras un segundo rechazo, el Verificador acepta Cálculo II. T2 responde \q no, ya está cursada\q. El D3 y el control siguen el mismo camino y fallan igual. Los datos de entrenamiento traían 30 turnos de revisión cuya respuesta correcta era mantener la lectura ante un rechazo equivocado, y el adaptador no aprendió a hacerlo. El redactado 129 falla por lo mismo con el período (\q en marzo\q\ pasa de próximo a actual). Traza en \cod{resultados/prueba\_d4/agentes}, caso 18 de los redactados.\par}
+{\footnotesize \q buenas, estoy cursando calculo 2, podre tomar calculo 3 el proximo semestre o me falta algo?\q. Lo correcto es \q condicional\q. El Intérprete ajustado extrae bien \q calculo 3\q\ y \q el proximo semestre\q, y el Resolvedor elige Cálculo III. El Verificador, que no se ajustó, lo rechaza (\q el estudiante menciona cursar calculo 2, no calculo 3\q), el Intérprete cambia la consulta a \q calculo 2\q\ y el sistema termina en \q no, ya está cursada\q. El D3 y el control terminan en la misma respuesta. Ante un primer rechazo, el Intérprete ajustado mantuvo su lectura en 22 de 24 casos (el D3 en 11 de 26). Cambió en este y en el redactado 129, donde \q en marzo\q\ pasó de próximo a actual. En los datos de entrenamiento, los 30 rechazos que había que mantener estaban escritos con duda (\q podría ser otra asignatura\q) y los 30 que había que obedecer citaban la pregunta. En estos dos casos el Verificador escribió un motivo concreto y equivocado, y el adaptador lo obedeció. Traza en \cod{resultados/prueba\_d4/agentes}, caso 18 de los redactados.\par}
 
 \seccion{Cómo se midió}
 
@@ -255,7 +255,8 @@ casos sin ramo.\par}
 \textbf{Prueba.} 239 casos nuevos: 60 de plantilla y 179 escritos por 3 subagentes de Claude
 Opus 5.5 que no vieron el sistema ni los datos de entrenamiento. Un lector a ciegas comparó cada
 mensaje con su etiqueta y uno de nosotros leyó los 3 desacuerdos y 30 acuerdos al azar. El
-sha256 de la prueba está en \cod{SELLO.txt} desde el 24 de noviembre. \textbf{Protocolo.} \cod{PROTOCOLO\_D4.md} quedó en
+sha256 de la prueba está en \cod{SELLO.txt} desde el 24 de noviembre, antes de generar los
+datos de entrenamiento. \textbf{Protocolo.} \cod{PROTOCOLO\_D4.md} quedó en
 el repositorio antes de entrenar, con la elección de época, el control, las filas y el análisis.
 La prueba se corrió una vez, con el adaptador bajado de Hugging Face en la revisión publicada y
 su sha256 comprobado. Cada mensaje entre agentes está en las trazas con el hash de su prompt.\par}
@@ -264,17 +265,17 @@ su sha256 comprobado. Cada mensaje entre agentes está en las trazas con el hash
 
 {\footnotesize
 \textbf{Mismo redactor.} Claude Opus 5.5 escribió la prosa de entrenamiento y la de prueba, con
-casos e instrucciones distintos. No hay casos repetidos, pero el vocabulario se parece. Por
-ejemplo, \q segundo semestre\q\ aparece en 45 pares de entrenamiento. La mejora está medida sobre
-mensajes escritos por un modelo, y no hay mensajes de estudiantes reales. \textbf{E2 sigue
-abierto.} 14 de los 15 errores del D4 son de ramo (\q edo\q, \q pcp\q, \q cálculo 3\q\ y
+casos e instrucciones distintos. No hay casos repetidos entre los dos conjuntos, aunque comparten
+frases como \q segundo semestre\q, que aparece en 45 pares de entrenamiento. La mejora está medida
+sobre mensajes escritos por un modelo, y no hay mensajes de estudiantes reales.
+\textbf{Identificación del ramo (E2).} 14 de los 15 errores del D4 son de ramo (\q edo\q, \q pcp\q, \q cálculo 3\q\ y
 referencias ambiguas). El ajuste corrigió casi toda la lectura del período (238 de 239 al final,
 D3 208) y poco la identificación del ramo (221, D3 213). \textbf{Oferta semestral.} El sistema nunca modeló en
 qué semestre se dicta cada ramo. Con la oferta real, 52 de las 129 etiquetas afirmativas (sí o
 condicional) de la prueba serían \q no se dicta\q. \textbf{Etiquetas.} Las genera el mismo motor de reglas que usa
 T2. Un error del motor no se vería en la prueba. \textbf{Lectura de la prueba.} Al
-validar un script, Claude vio el texto de 1 de los 179 redactados sellados (id 3) antes de
-correr la prueba, con el sistema, los datos y el control ya fijados.\par}
+validar un script, Claude vio 1 de los 179 redactados sellados (id 3), con el sistema, los datos
+y el control ya fijados.\par}
 
 \end{multicols}
 \end{document}

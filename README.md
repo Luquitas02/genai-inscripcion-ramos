@@ -863,11 +863,12 @@ Se ajustó el Intérprete porque de él vienen los errores de período. Los 34
 errores del D3 en sus 330 casos de prueba se reparten en 14 referencias ambiguas por
 construcción, 8 del Resolvedor (una regla de una línea en código los corrige), 11 del Intérprete
 y 1 del Verificador. En un piloto de 60 casos de desarrollo con prosa más variada, el D3 acertó
-52. De sus 8 errores, 5 son del Intérprete: 4 de período (lee "este segundo semestre" como
-el próximo) y 1 de mención. Los otros 3 son de la búsqueda o del Resolvedor. El prompt ya definía el período con fechas y traía 4 ejemplos. Con 40
-ejemplos el prompt mide 4.031 tokens. Al generar pasa de 4.096, donde Phi-3.5 cambia la escala
-de posiciones (LongRoPE), y en nuestra configuración escribió basura en 20 de 60 casos. El
-detalle está en `PLAN_D4.md`.
+52. De sus 8 errores, 4 son del Intérprete (3 de período, casos 2, 4 y 10, y 1 de mención, caso
+27), 1 del Verificador (caso 22, rechaza "en marzo" bien leído) y 3 de la búsqueda o del
+Resolvedor (casos 15, 19 y 39). La clasificación de los 34 errores de prueba es manual y está en
+`PLAN_D4.md`. El prompt ya definía el período con fechas y traía 4 ejemplos. Con 40 ejemplos el
+prompt mide 4.031 tokens. Al generar pasa de 4.096, donde Phi-3.5 cambia la escala de posiciones
+(LongRoPE), y en nuestra configuración dio salidas ilegibles en 20 de 60 casos.
 
 ## Datos y entrenamiento
 
@@ -888,8 +889,8 @@ ciegas (Claude Opus 5.5, que ve el mensaje y la lista de ramos, sin la etiqueta)
 desacuerdos, 1 se quitó de los datos y 17 quedaron (13 eran solo dudas del lector).
 
 Revisión a mano (`datos/entrenamiento_d4/revision_manual/`): dos integrantes revisaron 120 pares
-al azar en dos muestras de 60, 30 cada uno por muestra. En la primera discreparon. Uno marcó 0
-de 30 como incorrectas y el otro 7 de 30, 4 por apodos que no son nombres de ramo ("estratégica", "calidad") y 3 por mensajes
+al azar en dos muestras de 60, cada uno 30 pares distintos por muestra. En la primera, uno no
+marcó ninguno como incorrecto y el otro marcó 7, 4 por apodos que no son nombres de ramo ("estratégica", "calidad") y 3 por mensajes
 mal redactados. En las 7 la etiqueta copia las palabras del mensaje. La regla fijada antes de
 revisar (encabezado de `scripts/lector_entrenamiento_d4.py`) pedía, con 2 o más incorrectas,
 revisar 60 más y corregir la instrucción. Se revisaron 60 más, con una opción nueva ("suena raro
@@ -950,11 +951,17 @@ falta algo?". Lo correcto es `condicional`. El Intérprete ajustado extrae bien 
 proximo semestre", y el Resolvedor elige Cálculo III. El Verificador, que no se ajustó, lo
 rechaza: "el estudiante menciona cursar calculo 2, no calculo 3". El Intérprete cambia la
 consulta a "calculo 2". Tras un segundo rechazo, el Verificador acepta Cálculo II y el sistema
-responde `no / R-YA-CURSADA`. El D3 y el control siguen el mismo camino y fallan igual. Los datos
-de entrenamiento traían 30 turnos de revisión cuya respuesta correcta era mantener la lectura
-ante un rechazo equivocado (16 de período y 14 de ramo), y el adaptador no aprendió a hacerlo. El
-redactado 129 falla por lo mismo con el período: "en marzo" se lee bien como próximo, el
-Verificador lo rechaza y el Intérprete pasa a actual. Traza completa en
+responde `no / R-YA-CURSADA`. El D3 y el control terminan en la misma respuesta.
+
+Ante un primer rechazo, el Intérprete ajustado mantuvo su lectura en 22 de 24 casos de la prueba
+(el D3 en 11 de 26). Cambió en este y en el redactado 129, donde "en marzo" se lee bien como
+próximo, el Verificador lo rechaza y el Intérprete pasa a actual. La diferencia está en cómo
+estaban escritos los 60 turnos de revisión del entrenamiento. Los 30 cuya respuesta correcta era
+mantener la lectura (16 de período y 14 de ramo) traían un rechazo con duda ("La asignatura
+consultada podría ser otra…", "la consulta podría hablar del semestre siguiente"). Los 30 que
+había que obedecer citaban la pregunta ("La consulta pregunta por cálculo III; cálculo II es otra
+asignatura…"). En los casos 18 y 129 el Verificador escribió un motivo concreto y equivocado, y
+el adaptador lo obedeció. Traza completa en
 `resultados/prueba_d4/agentes/agentes__Phi-3.5-mini-instruct+A-lora-99262ad__completo__d4_redactados.traza.jsonl`,
 caso 18 (`python scripts/ver_traza.py <ese archivo> 18`).
 
@@ -990,7 +997,8 @@ python scripts/demo_d4.py --pruebas     # las trazas del video: casos 1 y 18 con
                                         # Intérpretes y la pregunta en vivo
 python scripts/analisis_d4.py resultados/prueba_d4
                                         # la tabla, los McNemar y el caso de falla
-python scripts/analisis_d4.py --piloto  # el mismo análisis sobre el piloto (52 y 48 de 60)
+python scripts/analisis_d4.py --piloto  # validación del script sobre el piloto del 13 nov
+                                        # (D3 52 y adaptador de plantillas 48 de 60)
 python scripts/separacion_d4.py         # la separación entre entrenamiento y prueba
                                         # (varios minutos)
 python scripts/ver_traza.py trazas/en_vivo_d4.jsonl ajustado

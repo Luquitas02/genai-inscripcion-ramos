@@ -317,3 +317,27 @@ revisores (0/30 contra 7/30); unidad del eje (nats por token); encabezados "este
 "próximo" explicados. Encabezado del PDF reordenado en tres líneas con los links en el mismo
 formato; el del adaptador apunta a la revisión fija. No se hicieron: mensajes reales (experimento
 posterior al sello, sin tiempo), reentrenar (rompe el protocolo).
+
+### Segunda corrección simulada del profesor (29 nov, noche)
+
+Revisor nuevo: 52,5/60 (~6,1). Cifras recalculadas, todas correctas. Hallazgos verificados con
+código y corregidos en el `.tex` y el README:
+- Caso de falla: "el adaptador no aprendió a mantener la lectura" era falso. Ante un primer
+  rechazo el D4 mantuvo su lectura en 22 de 24 casos (D3 11 de 26). Los 30 rechazos de
+  entrenamiento que había que mantener están escritos con duda ("podría…", 30 de 30) y los 30
+  que había que obedecer citan la pregunta (0 con duda). En 18 y 129 el Verificador escribió un
+  motivo concreto y equivocado y el adaptador lo obedeció.
+- Piloto: de los 8 errores del D3, 4 son del Intérprete (3 de período: casos 2, 4, 10; 1 de
+  mención: 27), 1 del Verificador (22, rechazo de "en marzo" bien leído) y 3 de la búsqueda o
+  el Resolvedor (15, 19, 39). Antes decía 4 de período "como este segundo semestre".
+- "Discreparon" era falso (error de Claude en la ronda anterior): cada revisor vio 30 pares
+  distintos (0 ids en común).
+- La desviación de la regla de revisión se dice como desviación.
+- "media móvil geométrica"; "salidas ilegibles" en vez de "basura"; "supera" en vez de
+  "mejora"; 91 % y 83 % con sus n; el D3 y el control "terminan en la misma respuesta" (el
+  control tuvo 1 rechazo, no 2); la clasificación 14/8/11/1 se cita como manual en PLAN_D4.md;
+  "E2 sigue abierto" pasa a "Identificación del ramo (E2)".
+- README: `--piloto` aclarado (adaptador de plantillas del 13 nov).
+No se hizo: acierto reponderado (análisis nuevo posterior a la prueba), etiquetas del grafo más
+grandes (sin espacio), experimentos con GPU. Para caber se sacó "No hubo respuestas ilegibles
+ni casos sin ramo" (sigue en el README) y se juntó el recorrido del rechazo en una oración.
