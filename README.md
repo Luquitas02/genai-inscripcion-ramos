@@ -18,7 +18,7 @@ Prof. Carlos Navarrete, PhD
 sistema de agentes de **199 a 224 aciertos en 239 casos sellados** (gana 26 y pierde 1,
 p = 4,2·10⁻⁷). Detalle en [la sección del D4](#deliverable-4--el-intérprete-ajustado-con-qlora).
 Documento técnico: [`poster/Deliverable_4.pdf`](poster/Deliverable_4.pdf). Adaptador:
-https://huggingface.co/Lss02/phi35-mini-interprete-inscripcion-lora. Video: PEGAR-LINK-AQUI.
+https://huggingface.co/Lss02/phi35-mini-interprete-inscripcion-lora. Video: https://youtu.be/pGld_xS9MMQ.
 
 **Deliverable 3** (31 de octubre de 2026). El sistema del D2 reconstruido como tres agentes
 sobre el mismo Phi-3.5-mini sube el acierto conjunto de **64,0 % a 88,0 %** en 150 casos, y de
@@ -848,7 +848,7 @@ Límites que encontró la auditoría del 21 de octubre:
 
 > **Para revisar el D4.** Documento: [`poster/Deliverable_4.pdf`](poster/Deliverable_4.pdf).
 > Adaptador: https://huggingface.co/Lss02/phi35-mini-interprete-inscripcion-lora (revisión
-> `99262ad`). Video: PEGAR-LINK-AQUI, que corre [`demo_d4_colab.ipynb`](demo_d4_colab.ipynb).
+> `99262ad`). Video: https://youtu.be/pGld_xS9MMQ, que corre [`demo_d4_colab.ipynb`](demo_d4_colab.ipynb).
 > Protocolo: [`PROTOCOLO_D4.md`](PROTOCOLO_D4.md). Diseño y registro de decisiones:
 > [`PLAN_D4.md`](PLAN_D4.md). Para reproducir sin GPU: [Reproducir el D4](#reproducir-el-d4).
 
@@ -928,7 +928,7 @@ caso 18 (`python scripts/ver_traza.py <ese archivo> 18`).
 
 ## Lo que muestra el video
 
-Video: PEGAR-LINK-AQUI (2:15, grabado el 29 de noviembre). El notebook
+Video: https://youtu.be/pGld_xS9MMQ (2:15, grabado el 29 de noviembre). El notebook
 [`demo_d4_colab.ipynb`](demo_d4_colab.ipynb)
 ([abrir en Colab](https://colab.research.google.com/github/Luquitas02/genai-inscripcion-ramos/blob/main/demo_d4_colab.ipynb))
 clona el commit `d5ffe78`, baja el adaptador en la revisión `99262ad` y comprueba su sha256. Las

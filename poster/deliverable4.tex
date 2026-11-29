@@ -67,7 +67,7 @@
 \textbf{Base:} \cod{microsoft/Phi-3.5-mini-instruct}, 3,8B, NF4, T4 de Colab\\
 \textbf{Repositorio:} \href{https://github.com/Luquitas02/genai-inscripcion-ramos}{\cod{github.com/Luquitas02/genai-inscripcion-ramos}} \quad\textbullet\quad
 \textbf{Adaptador:} {\small\url{https://huggingface.co/Lss02/phi35-mini-interprete-inscripcion-lora}} (revisión \texttt{99262ad}) \quad\textbullet\quad
-\textbf{Video:} \PEND{link}}
+\textbf{Video:} {\small\url{https://youtu.be/pGld_xS9MMQ}}}
 
 \vspace{1mm}
 {\color{linea}\rule{\textwidth}{0.4pt}}
@@ -228,7 +228,7 @@ El control también mejora al D3 (214), así que parte de la ganancia viene de m
 
 \seccion{Caso de falla}
 
-{\footnotesize \q buenas, estoy cursando calculo 2, podre tomar calculo 3 el proximo semestre o me falta algo?\q. Lo correcto es \q condicional\q. El Intérprete ajustado extrae bien \q calculo 3\q y \q el proximo semestre\q, y el Resolvedor elige Cálculo III. El Verificador, que no se ajustó, lo rechaza con el motivo \q el estudiante menciona cursar calculo 2, no calculo 3\q. El Intérprete obedece y entrega \q calculo 2\q, el Verificador acepta y T2 responde \q no, ya está cursada\q. El D3 y el control terminan en la misma respuesta. El ajuste enseñó al Intérprete a corregirse cuando lo rechazan, y por eso un rechazo equivocado lo arrastra. Traza en \cod{resultados/prueba\_d4/agentes}, caso 18 de los redactados.\par}
+{\footnotesize \q buenas, estoy cursando calculo 2, podre tomar calculo 3 el proximo semestre o me falta algo?\q. Lo correcto es \q condicional\q. El Intérprete ajustado extrae bien \q calculo 3\q\ y \q el proximo semestre\q, y el Resolvedor elige Cálculo III. El Verificador, que no se ajustó, lo rechaza con el motivo \q el estudiante menciona cursar calculo 2, no calculo 3\q. El Intérprete obedece y entrega \q calculo 2\q, el Verificador acepta y T2 responde \q no, ya está cursada\q. El D3 y el control terminan en la misma respuesta. El ajuste enseñó al Intérprete a corregirse cuando lo rechazan, y por eso un rechazo equivocado lo arrastra. Traza en \cod{resultados/prueba\_d4/agentes}, caso 18 de los redactados.\par}
 
 \seccion{Cómo se midió}
 
