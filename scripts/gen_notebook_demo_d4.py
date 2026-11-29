@@ -42,7 +42,8 @@ donde el D4 falla. Cada salida del modelo se compara con la traza de la prueba s
 generación greedy, cada una debe decir `= guardada`. La parte 4 es una pregunta escrita en el
 momento.
 
-Las celdas 1 a 3 preparan el entorno (unos 6 minutos) y se corren antes de grabar.
+Las celdas 1 a 3 preparan el entorno. Clonan el repositorio en un commit fijo, corren las
+autopruebas y cargan Phi con el adaptador, después de comprobar su sha256.
 """),
     code(f"""# 1 · repositorio y dependencias
 COMMIT = '{COMMIT}'
@@ -78,9 +79,7 @@ from modelo_d4 import ConAdaptador
 base = runner_d3.cargar_modelo('microsoft/Phi-3.5-mini-instruct')
 modelo = ConAdaptador(base, REPO_HF, etiqueta=f'A-lora-{REVISION[:7]}', revision=REVISION)
 print('listo:', modelo.nombre)"""),
-    md("""## Desde aquí se graba
-
-## Parte 1 · El Intérprete base (sistema del D3)
+    md("""## Parte 1 · El Intérprete base (sistema del D3)
 
 Redactado 1 de la prueba sellada. El estudiante pregunta por Contabilidad General y de Costos
 "en este segundo semestre" y dice que está cursando Administración, su prerrequisito. Estamos en
@@ -136,7 +135,7 @@ ajustado. Como no tiene etiqueta, se muestra la decisión de cada uno, sin marca
     code("""# 5 · pregunta en vivo
 PREGUNTA = 'hola, ando con administración, ¿alcanzo a meter marketing todavía este semestre?'
 demo_d4.en_vivo(modelo, PREGUNTA)"""),
-    code("""# 6 · después de grabar: baja la traza de la pregunta en vivo (no se graba)
+    code("""# 6 · descarga la traza de la pregunta en vivo
 from google.colab import files
 files.download('/content/proyecto/trazas/en_vivo_d4.jsonl')"""),
 ]
