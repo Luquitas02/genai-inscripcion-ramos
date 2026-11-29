@@ -304,3 +304,16 @@ repetían lo mismo en "Tarea"; "obedece"; "nacen" repetido; en el README "el err
 "Falla." / "Acierta." y el lector que "ve solo el mensaje" (no coincidía con el PDF). No se siguió
 la propuesta de volver a "por eso el D3 acierta 83 %" (causal). Queda solo la cita textual del
 Verificador ("calculo 2, no calculo 3"), que no se corrige. Una página en tectonic.
+
+### Corrección simulada del profesor sobre la versión final (29 nov, noche)
+
+Revisor nuevo como el profesor: 52/60 (~6,0 lineal; los revisores simulados del D2 y D3 daban
+49-53 y el profesor puso 7). Cifras recalculadas por él, todas correctas. Hallazgos verificados y
+corregidos en el `.tex` y el README: el D1 diagnosticó cuatro mecanismos (E3 y E4 los eliminó el
+D2) y E2 se define como en el D1 ("depender de que la pregunta le apunte al dato"); "etiquetas
+afirmativas", no "respuestas"; "con prompts el error baja, pero no desaparece" con la cifra del
+control (212 a 227); separación con el umbral 0,85 y las plantillas quitadas; discrepancia entre
+revisores (0/30 contra 7/30); unidad del eje (nats por token); encabezados "este sem." y
+"próximo" explicados. Encabezado del PDF reordenado en tres líneas con los links en el mismo
+formato; el del adaptador apunta a la revisión fija. No se hicieron: mensajes reales (experimento
+posterior al sello, sin tiempo), reentrenar (rompe el protocolo).

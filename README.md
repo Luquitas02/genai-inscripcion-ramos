@@ -888,8 +888,8 @@ ciegas (Claude Opus 5.5, que ve el mensaje y la lista de ramos, sin la etiqueta)
 desacuerdos, 1 se quitó de los datos y 17 quedaron (13 eran solo dudas del lector).
 
 Revisión a mano (`datos/entrenamiento_d4/revision_manual/`): dos integrantes revisaron 120 pares
-al azar en dos muestras de 60, 30 cada uno por muestra. En la primera, uno marcó 7 como
-incorrectas, 4 por apodos que no son nombres de ramo ("estratégica", "calidad") y 3 por mensajes
+al azar en dos muestras de 60, 30 cada uno por muestra. En la primera discreparon. Uno marcó 0
+de 30 como incorrectas y el otro 7 de 30, 4 por apodos que no son nombres de ramo ("estratégica", "calidad") y 3 por mensajes
 mal redactados. En las 7 la etiqueta copia las palabras del mensaje. La regla fijada antes de
 revisar (encabezado de `scripts/lector_entrenamiento_d4.py`) pedía, con 2 o más incorrectas,
 revisar 60 más y corregir la instrucción. Se revisaron 60 más, con una opción nueva ("suena raro
@@ -898,8 +898,9 @@ los 7 pares quedaron en los datos (ids 166, 274, 590, 785, 791, 934 y 1095).
 
 Los datos están en
 [`datos/entrenamiento_d4/`](datos/entrenamiento_d4/) y la separación con la prueba en
-`separacion.json`: ningún par comparte historial y consulta con un caso de prueba, y ninguna
-pregunta es igual ni casi igual a una de prueba (difflib máximo 0,848).
+`separacion.json`. Ningún par comparte historial y consulta con un caso de prueba, y ninguna
+pregunta pasa de 0,85 de similitud (difflib) con una de prueba. El máximo es 0,848, después de
+quitar del entrenamiento las plantillas que lo pasaban (registro del 24 nov en `PLAN_D4.md`).
 
 QLoRA con la base en NF4 congelada, LoRA de rango 16, alpha 32 y dropout 0,05 en todas las capas
 lineales (25,2 millones de parámetros entrenables). Learning rate 2e-4, batch efectivo 8, fp16,
@@ -916,12 +917,13 @@ La prueba se selló el 24 de noviembre, antes de generar los datos de entrenamie
 [`datos/prueba_d4/SELLO.txt`](datos/prueba_d4/SELLO.txt)). Son 60 casos de plantilla y 179
 redactados por 3 subagentes de Claude Opus 5.5 que no vieron el sistema ni los datos de
 entrenamiento. Se corrió una vez, con el adaptador bajado de Hugging Face en la revisión publicada
-y su sha256 comprobado. Acierto conjunto (decisión y regla). En las columnas de período la
-pregunta dice para qué semestre es y la respuesta correcta depende de eso. Son 120 de los 179
+y su sha256 comprobado. Acierto conjunto (decisión y regla). En las columnas "este semestre" y
+"próximo" el estudiante cursa el prerrequisito y pregunta por este semestre o por el próximo, y
+la respuesta depende del período. Son 120 de los 179
 redactados, más que en la réplica del D3. En esa réplica el D3 acertó 91 %, y aquí 83 %.
 "Estricto" cuenta los casos en que el sistema termina con el ramo y el período correctos:
 
-| | plantilla (60) | período actual (60) | período próximo (60) | otras redactadas (59) | **239** | estricto |
+| | plantilla (60) | este semestre (60) | próximo (60) | otras redactadas (59) | **239** | estricto |
 |---|---|---|---|---|---|---|
 | baseline few-shot (D1) | 11 | 7 | 31 | 10 | 59 | — |
 | sistema del D2 | 37 | 16 | 19 | 47 | 119 | — |
@@ -1014,7 +1016,7 @@ Con GPU, en una T4 de Colab:
   del período (238 de 239 al final del sistema, D3 208) y poco la identificación del ramo (221,
   D3 213; arregla 9 casos y rompe 1).
 - El sistema no modela en qué semestre se dicta cada ramo. Con la oferta real
-  ([`datos/OFERTA_RAMOS.xlsx`](datos/OFERTA_RAMOS.xlsx)), 52 de las 129 respuestas afirmativas
+  ([`datos/OFERTA_RAMOS.xlsx`](datos/OFERTA_RAMOS.xlsx)), 52 de las 129 etiquetas afirmativas (sí o condicional)
   de la prueba serían "no se dicta".
 - Las etiquetas las genera el mismo motor de reglas que usa T2, así que un error del motor no se
   vería en la prueba.

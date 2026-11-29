@@ -86,7 +86,7 @@ def main():
     ax.set_xticks([0, 50, 100, 150, 200, 250, 300])
     ax.set_xlabel("paso de entrenamiento", color=TINTA)
     # título del eje vertical en horizontal, sobre el eje: se lee sin girar la cabeza
-    fig.text(0.015, 0.985, "pérdida por token (escala log)", ha="left", va="top", color=TINTA)
+    fig.text(0.015, 0.985, "pérdida (nats por token, escala log)", ha="left", va="top", color=TINTA)
 
     ax.grid(axis="y", color=GRILLA, lw=0.5)
     ax.set_axisbelow(True)
