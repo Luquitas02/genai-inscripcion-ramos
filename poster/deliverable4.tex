@@ -137,14 +137,14 @@ base. Prompts sin cambios, cada uno en \cod{prompts/<agente>.md}.\par}
 Las trazas del D3 tienen 34 errores en sus 330 casos de prueba. 14 son referencias ambiguas por
 construcción (\q gestión\q, \q electiva\q), donde la pregunta no alcanza para saber el ramo. 8 son
 del Resolvedor y una regla de una línea en código los corrige. 11 nacen en el Intérprete, en el
-período o en la mención, y 1 en el Verificador. Con prosa más variada (piloto, 60 casos de desarrollo) el D3 baja a 52 de 60 y el
-error está en el Intérprete. Lee \q este segundo semestre\q\ como el próximo y no entiende apodos
-como \q evapro\q.
+período o en la mención, y 1 en el Verificador. Con prosa más variada (piloto, 60 casos de
+desarrollo) el D3 acierta 52 de 60. De sus 8 errores, 5 nacen en el Intérprete: 4 de período
+(lee \q este segundo semestre\q\ como el próximo) y 1 de mención.
 
 Con prompts no logramos corregir este error. El prompt v3 del Intérprete define el período con
 fechas, trae 4 ejemplos y pide copiar la frase antes de decidir, y aun así decide al revés con la
-frase copiada. Las versiones v5 y v6 del sistema cambiaron prompts y no superaron a la v4, la
-versión final del D3. Agregar ejemplos tiene un tope práctico. Con 40 el prompt mide 4.031 tokens.
+frase copiada. Las versiones v5 y v6 del sistema cambiaron prompts y código y no superaron a la
+v4, la versión final del D3. Agregar ejemplos tiene un tope práctico. Con 40 el prompt mide 4.031 tokens.
 Al generar pasa de 4.096, donde Phi-3.5 cambia la escala de posiciones (LongRoPE), y en nuestra
 configuración escribió basura en 20 de 60 casos. Lo que hay que enseñar es una conducta, leer el
 período en la frase correcta. La Lecture 8 asigna ese tipo de cambio al fine-tuning.\par}
@@ -171,9 +171,9 @@ sin asignatura & 20 & mensaje de Claude, salida \cod{sin\_ramo} \\
 de un modelo. Los mensajes los escribieron 21 subagentes de \textbf{Claude Opus 5.5} (Anthropic,
 \cod{claude-opus-5-5}) con una instrucción versionada. Cada uno declaró las palabras exactas del
 ramo y del período, y un script exigió que estuvieran literalmente en el mensaje, en los 1.260
-mensajes de prosa y de revisión. Un lector a ciegas (Claude Opus 5.5, que ve solo el mensaje)
-coincidió con la etiqueta en 1.242. De los 18 desacuerdos, 1 se quitó de los datos y 17 quedaron
-(13 eran solo dudas del lector). \textbf{Revisión a mano.} Dos integrantes revisaron 120 pares
+mensajes de prosa y de revisión. Un lector a ciegas (Claude Opus 5.5, que ve el mensaje y la
+lista de ramos, sin la etiqueta) coincidió con la etiqueta en 1.242. De los 18 desacuerdos, 1 se
+quitó de los datos y 17 quedaron. \textbf{Revisión a mano.} Dos integrantes revisaron 120 pares
 al azar, en dos muestras de 60 (30 cada uno por muestra). En la primera, uno marcó 7 como
 incorrectas, 4 por apodos que no son nombres de ramo (\q estratégica\q, \q calidad\q) y 3 por
 mensajes mal redactados. En las 7 la etiqueta copia las palabras del mensaje. La regla fijada
@@ -195,7 +195,7 @@ QLoRA (Lecture 8). Base en NF4 congelada, LoRA de rango 16, alpha 32, dropout 0,
 capas lineales (25,2 millones de parámetros entrenables, menos del 1\,\% del modelo). Learning rate 2e-4
 lineal, 3 pasos de calentamiento, batch 2 por 4 de acumulación, fp16, pérdida solo sobre la
 respuesta, semilla 20261114. 2 épocas, 322 pasos, 114 min en una
-Tesla T4 de Colab gratuita, 3,6 GB de memoria. Las dos épocas acertaron 55 de 60 en el piloto y
+Tesla T4 de Colab, 3,6 GB de memoria. Las dos épocas acertaron 55 de 60 en el piloto y
 la regla del protocolo desempató por la pérdida de validación (0,0127 en la primera y 0,0113 en
 la segunda), así que se publicó la segunda.\par}
 
@@ -211,9 +211,9 @@ casi no cambia.\par}
 \seccion{Resultados en 239 casos sellados}
 
 {\footnotesize Casos con decisión y regla correctas. La prueba se selló antes de generar los
-datos de entrenamiento. En las columnas de período la pregunta dice para qué semestre es, y la
-respuesta correcta depende de eso. La prueba concentra esos casos (120 de 179 redactados), por
-eso aquí el D3 acierta 83\,\% y no el 91\,\% de la réplica del D3.\\
+datos de entrenamiento. En las columnas de período la respuesta correcta depende del semestre
+que dice la pregunta. Son 120 de los 179 redactados, una proporción mayor que en la réplica del
+D3, donde el D3 acertó 91\,\%. La regla fija no usa modelo y supone siempre el semestre actual.\\
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
 & plantilla & \multicolumn{3}{c}{redactadas (179), por período} & \\
@@ -266,8 +266,8 @@ casos e instrucciones distintos. No hay casos repetidos, pero el vocabulario se 
 ejemplo, \q segundo semestre\q\ aparece en 45 pares de entrenamiento. La mejora está medida sobre
 mensajes escritos por un modelo, y no hay mensajes de estudiantes reales. \textbf{E2 sigue
 abierto.} 14 de los 15 errores del D4 son de ramo (\q edo\q, \q pcp\q, \q cálculo 3\q\ y
-referencias ambiguas). El ajuste corrigió la lectura del período. La identificación del ramo
-quedó igual. \textbf{Oferta semestral.} El sistema nunca modeló en
+referencias ambiguas). El ajuste corrigió casi toda la lectura del período (238 de 239 al final,
+D3 208) y poco la identificación del ramo (221, D3 213). \textbf{Oferta semestral.} El sistema nunca modeló en
 qué semestre se dicta cada ramo. Con la oferta real, 52 de las 129 respuestas afirmativas de la
 prueba serían \q no se dicta\q. \textbf{Etiquetas.} Las genera el mismo motor de reglas que usa
 T2, así que un error del motor no se vería en la prueba. \textbf{Lectura de la prueba.} Al

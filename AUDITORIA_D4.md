@@ -269,3 +269,26 @@ datos ni adaptador. Aplicado en el `.tex` y en el README:
 `PROTOCOLO_D4.md` conserva la frase "ve en el prompt los mismos datos" porque es el protocolo
 registrado antes de entrenar y no se edita. El PDF corregido es el que vale.
 Compilado con tectonic: una página.
+
+### Segunda pasada, sección por sección (29 nov, noche)
+
+Pedida por Lucas antes de recompilar. Contra el enunciado, la coherencia y lo que se puede
+verificar:
+
+- Error: "La identificación del ramo quedó igual" (límites). El D4 acierta el ramo en 221 de 239
+  y el D3 en 213 (arregla 9, rompe 1). Corregido con las dos cifras.
+- Error: el piloto atribuía al Intérprete "no entiende apodos como evapro". En la traza del piloto
+  el Intérprete copia "evapro" bien y falla la búsqueda. De los 8 errores del D3 en el piloto, 5
+  son del Intérprete (4 de período, 1 de mención: "edo" entregado como "álgebra II") y 3 de la
+  búsqueda o del Resolvedor. Corregido en el PDF y el README.
+- Lector a ciegas: recibe el mensaje y la lista de 61 ramos, no "solo el mensaje".
+- "Colab gratuita" no verificado: se quita "gratuita".
+- "Por eso aquí el D3 acierta 83 %" era causal; queda descriptivo (el profesor pidió priorizar
+  textos descriptivos en el curso de visualización).
+- La fila "regla fija" no se explicaba: media línea.
+- v5 y v6 cambiaron prompts y código, no solo prompts.
+- Gráfico de pérdida rehecho con los criterios del curso de visualización del mismo profesor
+  (`2026-1/Visualización de Datos`): dos líneas, nombres sobre las líneas, épocas rotuladas,
+  letra y tipografía del documento, leyenda de figura descriptiva.
+- Revisado sin cambios: los cuatro elementos obligatorios del PDF, cada cifra (ya recalculadas),
+  el caso de falla contra su traza, el grafo contra el código.

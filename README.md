@@ -863,8 +863,8 @@ Se ajustó el Intérprete porque es el agente que puede corregir el error que qu
 errores del D3 en sus 330 casos de prueba se reparten en 14 referencias ambiguas por
 construcción, 8 del Resolvedor (una regla de una línea en código los corrige), 11 del Intérprete
 y 1 del Verificador. En un piloto de 60 casos de desarrollo con prosa más variada, el D3 acertó
-52 y los errores venían del Intérprete, que leía "este segundo semestre" como el próximo y no
-reconocía apodos de ramos. El prompt ya definía el período con fechas y traía 4 ejemplos. Con 40
+52. De sus 8 errores, 5 nacen en el Intérprete: 4 de período (lee "este segundo semestre" como
+el próximo) y 1 de mención. Los otros 3 son de la búsqueda o del Resolvedor. El prompt ya definía el período con fechas y traía 4 ejemplos. Con 40
 ejemplos el prompt mide 4.031 tokens. Al generar pasa de 4.096, donde Phi-3.5 cambia la escala
 de posiciones (LongRoPE), y en nuestra configuración escribió basura en 20 de 60 casos. El
 detalle está en `PLAN_D4.md`.
@@ -1010,8 +1010,9 @@ Con GPU, en una T4 de Colab:
   semestre" aparece en 45 pares de entrenamiento. La mejora está medida sobre mensajes escritos
   por un modelo, y no hay mensajes de estudiantes reales.
 - E2 sigue abierto. 14 de los 15 errores del D4 son de ramo ("edo", "pcp", "cálculo 3" y
-  referencias ambiguas de plantilla) y 1 de período. El ajuste corrigió la lectura del período.
-  La identificación del ramo quedó igual.
+  referencias ambiguas de plantilla) y 1 de período. El ajuste corrigió casi toda la lectura
+  del período (238 de 239 al final del sistema, D3 208) y poco la identificación del ramo (221,
+  D3 213; arregla 9 casos y rompe 1).
 - El sistema no modela en qué semestre se dicta cada ramo. Con la oferta real
   ([`datos/OFERTA_RAMOS.xlsx`](datos/OFERTA_RAMOS.xlsx)), 52 de las 129 respuestas afirmativas
   de la prueba serían "no se dicta".
