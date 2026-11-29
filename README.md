@@ -859,11 +859,11 @@ Resolvedor, el Verificador y las dos herramientas son los mismos. Se carga un so
 en 4 bits y el adaptador se enciende solo en las llamadas del Intérprete
 ([`scripts/modelo_d4.py`](scripts/modelo_d4.py)). B y C siguen con la base.
 
-Se ajustó el Intérprete porque es el agente que puede corregir el error que quedaba. Los 34
+Se ajustó el Intérprete porque de él vienen los errores de período. Los 34
 errores del D3 en sus 330 casos de prueba se reparten en 14 referencias ambiguas por
 construcción, 8 del Resolvedor (una regla de una línea en código los corrige), 11 del Intérprete
 y 1 del Verificador. En un piloto de 60 casos de desarrollo con prosa más variada, el D3 acertó
-52. De sus 8 errores, 5 nacen en el Intérprete: 4 de período (lee "este segundo semestre" como
+52. De sus 8 errores, 5 son del Intérprete: 4 de período (lee "este segundo semestre" como
 el próximo) y 1 de mención. Los otros 3 son de la búsqueda o del Resolvedor. El prompt ya definía el período con fechas y traía 4 ejemplos. Con 40
 ejemplos el prompt mide 4.031 tokens. Al generar pasa de 4.096, donde Phi-3.5 cambia la escala
 de posiciones (LongRoPE), y en nuestra configuración escribió basura en 20 de 60 casos. El
@@ -881,10 +881,10 @@ detalle está en `PLAN_D4.md`.
 
 Los mensajes los escribieron 21 subagentes de Claude Opus 5.5 (Anthropic, `claude-opus-5-5`),
 con la instrucción de [`datos/entrenamiento_d4/INSTRUCCION.md`](datos/entrenamiento_d4/INSTRUCCION.md).
-Las etiquetas (ramo, período y ramos de contexto) salen del caso del generador, no de un modelo.
+Las etiquetas (ramo, período y ramos de contexto) salen del caso del generador.
 Cada redactor declaró las palabras exactas del ramo y del período, y un script exigió que
 estuvieran literalmente en el mensaje, en los 1.260 mensajes de prosa y de revisión. Un lector a
-ciegas (Claude Opus 5.5, que ve solo el mensaje) coincidió con la etiqueta en 1.242. De los 18
+ciegas (Claude Opus 5.5, que ve el mensaje y la lista de ramos, sin la etiqueta) coincidió con la etiqueta en 1.242. De los 18
 desacuerdos, 1 se quitó de los datos y 17 quedaron (13 eran solo dudas del lector).
 
 Revisión a mano (`datos/entrenamiento_d4/revision_manual/`): dos integrantes revisaron 120 pares
@@ -917,8 +917,8 @@ La prueba se selló el 24 de noviembre, antes de generar los datos de entrenamie
 redactados por 3 subagentes de Claude Opus 5.5 que no vieron el sistema ni los datos de
 entrenamiento. Se corrió una vez, con el adaptador bajado de Hugging Face en la revisión publicada
 y su sha256 comprobado. Acierto conjunto (decisión y regla). En las columnas de período la
-pregunta dice para qué semestre es y la respuesta correcta depende de eso. La prueba concentra
-esos casos (120 de 179 redactados), por eso aquí el D3 acierta 83 % y no el 91 % de su réplica.
+pregunta dice para qué semestre es y la respuesta correcta depende de eso. Son 120 de los 179
+redactados, más que en la réplica del D3. En esa réplica el D3 acertó 91 %, y aquí 83 %.
 "Estricto" cuenta los casos en que el sistema termina con el ramo y el período correctos:
 
 | | plantilla (60) | período actual (60) | período próximo (60) | otras redactadas (59) | **239** | estricto |
@@ -934,8 +934,8 @@ Contra el D3, el D4 gana 26 casos y pierde 1 (McNemar exacto bilateral, p = 4,2�
 los 26 piden un ramo para este semestre mientras cursan su prerrequisito. Contra el control, gana
 11 y pierde 1 (p = 0,006). El control es el D3 con el mismo prompt y 27 ejemplos de los datos de
 entrenamiento, los que caben bajo 3.600 tokens. El ajuste se entrenó con 1.286. El control
-también mejora al D3 (214, gana 22 y pierde 7, p = 0,008), así que mostrar más ejemplos ayuda,
-pero usa 6.130 tokens por caso contra 3.296 del D4. La primera lectura del Intérprete ajustado
+también mejora al D3 (214, gana 22 y pierde 7, p = 0,008). Usa 6.130 tokens por caso, contra
+3.296 del D4. La primera lectura del Intérprete ajustado
 trae el período bien en 239 de 239 casos (D3 212, control 227). El caso que el D4 pierde
 (redactado 146) pregunta por "edo", Ecuaciones Diferenciales. El Intérprete del D3 copió la
 mención como "edoc" y el sistema llegó al ramo correcto. El ajustado copió "edo" y el sistema
@@ -965,9 +965,9 @@ clona el commit `d5ffe78`, baja el adaptador en la revisión `99262ad` y comprue
 celdas 1 a 3 se corrieron antes de grabar. Lo que se graba:
 
 1. El redactado 1 con el Intérprete base: copia "este segundo semestre", lo clasifica como
-   `proximo` y el sistema responde `condicional`. Falla.
+   `proximo` y el sistema responde `condicional`, que es incorrecto.
 2. La misma entrada con el Intérprete ajustado: lo clasifica como `actual` y el sistema responde
-   `no / 580321`. Acierta.
+   `no / 580321`, que es correcto.
 3. El caso de falla, el redactado 18.
 4. La comprobación: las 15 salidas del modelo de las tres partes son iguales a las de la prueba
    sellada (`= guardada` en cada una).

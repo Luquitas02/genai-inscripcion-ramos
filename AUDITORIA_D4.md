@@ -292,3 +292,15 @@ verificar:
   letra y tipografía del documento, leyenda de figura descriptiva.
 - Revisado sin cambios: los cuatro elementos obligatorios del PDF, cada cifra (ya recalculadas),
   el caso de falla contra su traza, el grafo contra el código.
+
+### Redacción, pasada final (29 nov, noche)
+
+Escaneo automático de marcas (rayas, punto y coma, dos puntos, "A, no B", "sino", "en vez de",
+"así que", cierres) más un revisor nuevo a ciegas sobre el `.tex` y la sección D4 del README.
+Corregido: antítesis "salen del generador, no de un modelo"; tres "así que" (uno era un cierre
+interpretativo); "Lo que hay que enseñar es una conducta" (oración hendida); "tiene un tope
+práctico" (anuncio abstracto); proporción y acierto mezclados en una cláusula; dos oraciones que
+repetían lo mismo en "Tarea"; "obedece"; "nacen" repetido; en el README "el error que quedaba",
+"Falla." / "Acierta." y el lector que "ve solo el mensaje" (no coincidía con el PDF). No se siguió
+la propuesta de volver a "por eso el D3 acierta 83 %" (causal). Queda solo la cita textual del
+Verificador ("calculo 2, no calculo 3"), que no se corrige. Una página en tectonic.
