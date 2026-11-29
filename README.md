@@ -14,6 +14,12 @@ Prof. Carlos Navarrete, PhD
 
 ## Estado
 
+**Deliverable 4** (30 de noviembre de 2026). Ajustar solo al Intérprete con QLoRA sube el
+sistema de agentes de **199 a 224 aciertos en 239 casos sellados** (gana 26 y pierde 1,
+p = 4,2·10⁻⁷). Detalle en [la sección del D4](#deliverable-4--el-intérprete-ajustado-con-qlora).
+Documento técnico: [`poster/Deliverable_4.pdf`](poster/Deliverable_4.pdf). Adaptador:
+https://huggingface.co/Lss02/phi35-mini-interprete-inscripcion-lora. Video: PEGAR-LINK-AQUI.
+
 **Deliverable 3** (31 de octubre de 2026). El sistema del D2 reconstruido como tres agentes
 sobre el mismo Phi-3.5-mini sube el acierto conjunto de **64,0 % a 88,0 %** en 150 casos, y de
 **65,6 % a 91,1 %** en una réplica sobre 180 casos sellados que nadie había usado. Detalle
@@ -838,6 +844,145 @@ Límites que encontró la auditoría del 21 de octubre:
 
 ---
 
+# Deliverable 4 · El Intérprete ajustado con QLoRA
+
+> **Para revisar el D4.** Documento: [`poster/Deliverable_4.pdf`](poster/Deliverable_4.pdf).
+> Adaptador: https://huggingface.co/Lss02/phi35-mini-interprete-inscripcion-lora (revisión
+> `99262ad`). Video: PEGAR-LINK-AQUI, que corre [`demo_d4_colab.ipynb`](demo_d4_colab.ipynb).
+> Protocolo: [`PROTOCOLO_D4.md`](PROTOCOLO_D4.md). Diseño y registro de decisiones:
+> [`PLAN_D4.md`](PLAN_D4.md). Para reproducir sin GPU: [Reproducir el D4](#reproducir-el-d4).
+
+## Qué hace
+
+El sistema del D4 es el del D3 (v4) con un adaptador LoRA sobre el Intérprete. Los prompts, el
+Resolvedor, el Verificador y las dos herramientas son los mismos. Se carga un solo Phi-3.5-mini
+en 4 bits y el adaptador se enciende solo en las llamadas del Intérprete
+([`scripts/modelo_d4.py`](scripts/modelo_d4.py)). B y C siguen con la base.
+
+Se ajustó el Intérprete porque ahí estaba el error que quedaba. En un piloto de 60 casos de
+desarrollo con prosa más variada, el D3 acertó 52 y los errores venían del Intérprete: leía "este
+segundo semestre" como el próximo y no reconocía apodos de ramos. El prompt ya definía el período
+con fechas y traía 4 ejemplos. Con 40 ejemplos el prompt pasa los 4.096 tokens de Phi-3.5 y el
+modelo escribe basura en 20 de 60 casos. El detalle está en `PLAN_D4.md`.
+
+## Datos y entrenamiento
+
+| bloque | pares | de dónde sale |
+|---|---|---|
+| prosa variada, 6 estilos | 1.199 | casos del generador, mensaje escrito por subagentes de Claude |
+| plantillas del generador | 150 | el generador del D1 |
+| turnos de revisión | 60 | la entrada trae un rechazo del Verificador |
+| sin asignatura | 20 | mensaje de Claude, salida `sin_ramo` |
+| **total** | **1.429** | 1.286 de entrenamiento y 143 de validación |
+
+Las etiquetas (ramo, período y ramos de contexto) salen del caso del generador, no de un modelo.
+Cada redactor declaró las palabras exactas del ramo y del período, y un script exigió que
+estuvieran literalmente en el mensaje. El equipo revisó a mano 120 pares al azar en dos muestras
+(`datos/entrenamiento_d4/revision_manual/`). Los datos están en
+[`datos/entrenamiento_d4/`](datos/entrenamiento_d4/) y la separación con la prueba en
+`separacion.json`: ningún par comparte historial y consulta con un caso de prueba, y ninguna
+pregunta es igual ni casi igual a una de prueba (difflib máximo 0,848).
+
+QLoRA con la base en NF4 congelada, LoRA de rango 16, alpha 32 y dropout 0,05 en todas las capas
+lineales (25,2 millones de parámetros entrenables). Learning rate 2e-4, batch efectivo 8, fp16,
+pérdida solo sobre la respuesta. 2 épocas, 322 pasos, 114 minutos en una T4 de Colab. Las dos
+épocas acertaron 55 de 60 en el piloto y la regla del protocolo eligió por la pérdida de
+validación la segunda (0,0113 contra 0,0127). Configuración, historial y curvas en
+[`resultados/entrenamiento_d4/`](resultados/entrenamiento_d4/).
+
+## Resultados en 239 casos sellados
+
+La prueba se selló el 24 de noviembre, antes de generar los datos de entrenamiento (sha256 en
+[`datos/prueba_d4/SELLO.txt`](datos/prueba_d4/SELLO.txt)). Son 60 casos de plantilla y 179
+redactados por subagentes de Claude que no vieron el sistema ni los datos de entrenamiento. Se
+corrió una vez, con el adaptador bajado de Hugging Face en la revisión publicada y su sha256
+comprobado. Acierto conjunto (decisión y regla):
+
+| | plantilla (60) | período actual (60) | período próximo (60) | otras redactadas (59) | **239** | estricto |
+|---|---|---|---|---|---|---|
+| baseline few-shot (D1) | 11 | 7 | 31 | 10 | 59 | — |
+| sistema del D2 | 37 | 16 | 19 | 47 | 119 | — |
+| sistema del D3 (v4) | 51 | 38 | 53 | 57 | 199 | 184 |
+| **D4, Intérprete ajustado** | **55** | **56** | **54** | **59** | **224** | **220** |
+| control: D3 con 27 ejemplos más | 54 | 53 | 49 | 58 | 214 | 204 |
+| regla fija, sin modelo | 38 | 26 | 0 | 31 | 95 | 63 |
+
+Contra el D3, el D4 gana 26 casos y pierde 1 (McNemar exacto bilateral, p = 4,2·10⁻⁷). 18 de
+los 26 piden un ramo para este semestre mientras cursan su prerrequisito. Contra el control, gana
+11 y pierde 1 (p = 0,006). El control es el D3 con el mismo prompt y 27 ejemplos de los datos de
+entrenamiento, los que caben bajo 3.600 tokens. También mejora al D3 (214), pero usa 6.130 tokens
+por caso contra 3.296 del D4. El Intérprete ajustado leyó bien el período en los 239 casos (D3
+212, control 227). El caso que el D4 pierde es "edo" (Ecuaciones Diferenciales): el D3 lo
+leyó como "edoc" y acertó.
+
+## Caso de falla
+
+Redactado 18: "buenas, estoy cursando calculo 2, podre tomar calculo 3 el proximo semestre o me
+falta algo?". Lo correcto es `condicional`. El Intérprete ajustado extrae bien "calculo 3" y "el
+proximo semestre", y el Resolvedor elige Cálculo III. El Verificador, que no se ajustó, lo
+rechaza: "el estudiante menciona cursar calculo 2, no calculo 3". El Intérprete cambia la
+consulta a "calculo 2" y el sistema responde `no / R-YA-CURSADA`. El D3 y el control terminan en
+la misma respuesta. Traza completa en
+`resultados/prueba_d4/agentes/agentes__Phi-3.5-mini-instruct+A-lora-99262ad__completo__d4_redactados.traza.jsonl`,
+caso 18 (`python scripts/ver_traza.py <ese archivo> 18`).
+
+## Lo que muestra el video
+
+Video: PEGAR-LINK-AQUI (2:15, grabado el 29 de noviembre). El notebook
+[`demo_d4_colab.ipynb`](demo_d4_colab.ipynb)
+([abrir en Colab](https://colab.research.google.com/github/Luquitas02/genai-inscripcion-ramos/blob/main/demo_d4_colab.ipynb))
+clona el commit `d5ffe78`, baja el adaptador en la revisión `99262ad` y comprueba su sha256. Las
+celdas 1 a 3 se corrieron antes de grabar. Lo que se graba:
+
+1. El redactado 1 con el Intérprete base: copia "este segundo semestre", lo clasifica como
+   `proximo` y el sistema responde `condicional`. Falla.
+2. La misma entrada con el Intérprete ajustado: lo clasifica como `actual` y el sistema responde
+   `no / 580321`. Acierta.
+3. El caso de falla, el redactado 18.
+4. La comprobación: las 15 salidas del modelo de las tres partes son iguales a las de la prueba
+   sellada (`= guardada` en cada una).
+5. Una pregunta escrita en el notebook, que no está en ningún conjunto ("hola, ando con
+   administración, ¿alcanzo a meter marketing todavía este semestre?"), sobre el historial del
+   redactado 1, con los dos Intérpretes. Ambos responden `no / 580321`. Su traza está en
+   [`trazas/en_vivo_d4.jsonl`](trazas/en_vivo_d4.jsonl).
+
+Los casos 1 y 18 salen de reglas fijas, no se eligieron por cómo se ven: el primer redactado, en
+orden de `id_d4`, que el D3 falla y el D4 acierta, y el primero que el D4 falla.
+
+## Reproducir el D4
+
+Sin GPU, desde la raíz del repositorio:
+
+```bash
+python scripts/demo_d4.py --pruebas     # las trazas del video: casos 1 y 18 con los dos
+                                        # Intérpretes y la pregunta en vivo
+python scripts/analisis_d4.py resultados/prueba_d4
+                                        # la tabla, los McNemar y el caso de falla
+python scripts/analisis_d4.py --piloto  # el mismo análisis sobre el piloto (52 y 48 de 60)
+python scripts/separacion_d4.py         # la separación entre entrenamiento y prueba
+                                        # (varios minutos)
+python scripts/ver_traza.py trazas/en_vivo_d4.jsonl ajustado
+```
+
+Con GPU, en una T4 de Colab:
+
+- [`demo_d4_colab.ipynb`](demo_d4_colab.ipynb): el video, unos 8 minutos.
+- [`prueba_d4_colab.ipynb`](prueba_d4_colab.ipynb): la prueba sellada con las seis filas.
+  Clona el commit `3b5ec6e` y guarda su avance en Google Drive.
+- [`entrenamiento_d4_colab.ipynb`](entrenamiento_d4_colab.ipynb): el entrenamiento. Clona el
+  commit del protocolo (`ceadb14`), entrena, elige la época y publica en Hugging Face (pide un
+  token propio en el secreto `HF_TOKEN`).
+
+## Límites
+
+- Claude escribió la prosa de entrenamiento y la de prueba, con casos e instrucciones distintos.
+- El sistema no modela en qué semestre se dicta cada ramo. Con la oferta real
+  ([`datos/OFERTA_RAMOS.xlsx`](datos/OFERTA_RAMOS.xlsx)), 52 de las 129 respuestas afirmativas
+  de la prueba serían "no se dicta".
+- Las etiquetas las genera el mismo motor de reglas que usa T2.
+
+---
+
 ## El proyecto completo
 
 | Entregable | Fecha | Contenido | Estado |
@@ -845,7 +990,7 @@ Límites que encontró la auditoría del 21 de octubre:
 | **D1** | 31 ago | Tarea, modelo y baseline | ✅ |
 | **D2** | 30 sep | Sistema de tres pasos — 16,7 % → 58,3 % | ✅ |
 | **D3** | 31 oct | Tres agentes sobre el mismo modelo — 64,0 % → 88,0 % (91,1 % en la réplica) | ✅ |
-| D4 | 30 nov | Resultados y defensa | ⏳ |
+| **D4** | 30 nov | Intérprete ajustado con QLoRA — 199 → 224 de 239 sellados | ✅ |
 
 El D1 reservaba la consulta al grafo para el D3. Se adelantó al D2 porque la ablación mostró
 que el modelo no aplica las reglas, y la desviación queda declarada. El D3 atacó el cuello de
