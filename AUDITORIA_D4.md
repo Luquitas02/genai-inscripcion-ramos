@@ -179,4 +179,93 @@ Lo más probable que se escape (se cubre en la tarea indicada):
 
 ## Registro de hallazgos
 
-(se llena durante la auditoría)
+### Revisiones exactas (29 nov, tarde)
+
+**Lo que está bien, verificado:**
+- Tabla de resultados, McNemar (26/1, p = 4,17e-7; 11/1, p = 0,0063), 18 de 26 en
+  `_c_inscrita_actual`, estricto (220, 184, 204, 63), período del Intérprete (239, 212, 227):
+  `analisis_d4.py` desde un clon limpio de GitHub (`b5efba8`) da lo mismo que el PDF.
+- Tokens por caso: D4 3.296,0, control 6.130,0 (D3 3.238,9), promedios de `tokens_total` en los
+  `.raw.jsonl` de la prueba.
+- Configuración (`resultados/entrenamiento_d4/entrenamiento/config.json`): rango 16, alpha 32,
+  dropout 0,05, lr 2e-4 lineal con 3 de calentamiento (`entrenar_d4.py:86`), batch 2×4, 322
+  pasos, 6.816,9 s = 114 min, 3,57 GB, T4, 25.165.824 parámetros entrenables. Pérdida de
+  validación 0,0127 y 0,0113, piloto 55/60 en las dos épocas (`eleccion_epoca.json`).
+- Datos: 1.199 prosa, 150 plantilla, 60 revisión, 20 sin ramo; 1.286 y 143 (metadatos de los
+  pares). 21 lotes redactados. 18 desacuerdos del lector, o sea 1.242 de 1.260.
+- Separación: 0,848, 7,3 % y 8,5 % (`separacion_d4.py`, mismos valores que `separacion.json`).
+- 34 errores del D3 en 330 casos de prueba (`origen_errores_d4.py`: 18 + 16).
+- Protocolo: sha256 de los datos de entrenamiento coincide; las 3 corridas usaron los hashes de
+  prompt congelados; protocolo (`ceadb14`, 28 nov 12:51) y análisis (`a1922f7`, 13:52) antes de
+  los resultados (`be657c8`, 19:00); la prueba cargó el adaptador desde HF en `99262ad` con el
+  sha256 comprobado (`corrida.json`).
+- Hugging Face: público, sin acceso restringido, HEAD `99262ad`, sha256 del adaptador
+  `2a88dfd0…` igual al registrado. La ficha coincide con el PDF.
+- Links sin sesión: GitHub, HF, video (título correcto), los tres notebooks de Colab.
+- README desde el clon: `demo_d4.py --pruebas` TODO EN ORDEN, análisis, piloto 52/48, trazas.
+  Todos los archivos que nombra existen.
+- Repositorio: script de entrenamiento, datos y su generador, prompts versionados (con
+  cabecera de versión), trazas de las 3 filas de agentes, del caso de falla y del video.
+
+**Hallazgos:**
+
+| # | tipo | hallazgo | evidencia |
+|---|---|---|---|
+| E1 | error | El enunciado exige nombrar el modelo que generó los datos. El PDF dice "subagentes de Claude (Anthropic)". Los 30 subagentes (21 redactores de entrenamiento, 3 de la prueba, 1 de sin ramo, 5 lectores) usaron `claude-opus-5-5`, Claude Opus 5.5. | registros de la sesión `64d35b93` del 24 y 25 nov, campo `model` |
+| E2 | error | El PDF dice que en la primera revisión "7 de 60 tenían apodos que un estudiante no usaría, con la etiqueta bien copiada". Joaquín las marcó "incorrecta": 4 por apodo ("estratégica", "calidad") y 3 por "no se entiende, está mal redactado". La regla de 2 o más incorrectas se activó y se cumplió con la segunda muestra. El PDF no dice que la regla se activó. | `revision_manual/REVISION_JOAQUIN.xlsx`, `PLAN_D4.md` registro del 25 nov |
+| E3 | error | El README dice "Con 40 ejemplos el prompt pasa los 4.096 tokens". El prompt mide 4.031; el límite se pasa al generar (así lo dice el PDF). | `PLAN_D4.md:394`, `.tex` |
+| R1 | riesgo | El PDF da 14 + 8 + 11 de los 34 errores del D3 y omite 1 del Verificador. La suma no calza a la vista. | `PLAN_D4.md:45-50` |
+| R2 | riesgo | "1.260 de 1.260" no se explica (1.200 de prosa y 60 de revisión antes de descartar 1). | `PLAN_D4.md:361` |
+
+### Revisores (verificados por Claude)
+
+| # | tipo | hallazgo | evidencia |
+|---|---|---|---|
+| E4 | error | Caso de falla: "El ajuste enseñó al Intérprete a corregirse cuando lo rechazan, y por eso un rechazo equivocado lo arrastra" es falso. El D3 y el control siguen el mismo camino en el redactado 18. Además, los datos traían 30 turnos de revisión cuya respuesta correcta era mantener la lectura (16 de período, 14 de ramo), y el adaptador no lo aprendió. El redactado 129 (período) falla igual. | `analisis_d4.py` (caso de falla), metadatos de los 60 pares de revisión, `.raw.jsonl` del D4 |
+| E5 | error | "Phi-3.5 pasa su límite de 4.096" es impreciso. El contexto de Phi-3.5-mini es 131.072 (`max_position_embeddings`); 4.096 es `original_max_position_embeddings`, donde LongRoPE cambia de escala. La basura al cruzarlo fue real en nuestra configuración. | `config.json` de la revisión `2fe1924` |
+| E6 | error | "[El control] ve en el prompt los datos que el ajuste ve en los pesos": el control ve 27 ejemplos y el ajuste 1.286. | `PROTOCOLO_D4.md:53-56` (la frase viene de ahí) |
+| R3 | riesgo | "El prompting ya llegó a su límite" choca con el control, que mejora al D3 (22 a 7, p = 0,008). | `analisis_d4.json` |
+| R4 | riesgo | "Leyó bien el período en los 239 casos ... y el ramo y el período juntos en 220": 239 es la primera salida del Intérprete y 220 es el estricto del sistema completo (el ramo lo decide B). Mezcla dos mediciones. | `analisis_d4.py` |
+| R5 | riesgo | E2 sigue abierto y el PDF no lo dice: 14 de los 15 errores del D4 son de ramo (edo ×3, PCP ×2, cálculo 3 ×3, evapro, 5 ambiguos de plantilla); solo 1 de período (129). El PDF da "no entiende apodos como evapro" como motivo del ajuste. | `.raw.jsonl` del D4 |
+| R6 | riesgo | Separación: no hay fuga de casos, pero sí cercanía de distribución (mismo redactor; "segundo semestre" en 45 pares de entrenamiento; 11 de las 22 ganancias en redactados la contienen, según el adversario). Falta una línea en Límites. | metadatos de entrenamiento |
+| R7 | riesgo | La categoría "suena raro pero se entiende" y la regla de la segunda muestra se crearon después de ver la primera. Está en `PLAN_D4.md` y no en el PDF. Se cubre con la corrección de E2. | `PLAN_D4.md` registro del 25 nov |
+| M1 | mejora | Que Claude vio el redactado sellado 3 está declarado solo en `PLAN_D4.md`. | `PLAN_D4.md` |
+| E2b | error | Amplía E2. La regla escrita antes de la revisión decía "si hay 2 o más etiquetas mal en los 60, se revisan 60 más **y se corrige la instrucción antes de entrenar**". Se revisaron 60 más, pero la instrucción no se corrigió, y los 7 pares marcados como incorrectos (ids 166, 274, 590, 785, 791, 934, 1095) siguen en los datos. | `scripts/lector_entrenamiento_d4.py:13-14`, metadatos `id_ent` |
+| R8 | riesgo | Las curvas de pérdida en escala lineal hasta 0,6 no se leen: la pérdida cae en ~10 pasos y la validación queda plana. | `poster/curvas_d4.png` |
+| R9 | riesgo | El D3 saca 199/239 (83 %) aquí y 164/180 en la réplica del D3. Falta una línea que diga que esta prueba concentra los casos donde decide el período (120 de 179 redactados), para que no parezca que el D3 empeoró. | `PROTOCOLO_D4.md:71` |
+| R10 | riesgo | No se dice qué pasó con los 18 desacuerdos del lector. | `lector/desacuerdos.json` |
+| M2 | mejora | La división 14 / 8 / 11 de los errores del D3 es una clasificación a mano (en `PLAN_D4.md`); ningún script la emite con los ids. | `origen_errores_d4.py` da B1/B2/A/C |
+| M3 | mejora | Cabecera de la tabla sin n por subbloque redactado (60/60/59). | `.tex` |
+| D1 | descartado | "Repositorio desordenado (.bak, zip, Captura.PNG)": esos archivos están solo en la carpeta local; ninguno está en git (`git ls-files`). | |
+
+### Decisión y correcciones (29 nov, tarde)
+
+Lucas decidió corregir todo (E1 a E6, R1 a R10, M1 a M3). Sin cambios de resultados, sistema,
+datos ni adaptador. Aplicado en el `.tex` y en el README:
+
+- E1: Claude Opus 5.5 (`claude-opus-5-5`) nombrado como redactor de entrenamiento y de prueba y
+  como lector.
+- E2, E2b, R7: la revisión a mano descrita como fue (7 incorrectas: 4 apodos y 3 mal redactadas),
+  la regla previa que pedía corregir la instrucción, que no se corrigió, y que los 7 pares siguen.
+- E3, E5: "pasa de 4.096, donde Phi-3.5 cambia la escala de posiciones (LongRoPE)".
+- E4: caso de falla reescrito con la traza (dos rechazos), el D3 y el control igual, los 30
+  turnos de "mantener" que no se aprendieron, y el redactado 129.
+- E6, R3: el control ve 27 ejemplos y el ajuste 1.286; "mostrar más ejemplos ayuda" (22 a 7,
+  p = 0,008); se quita "el prompting ya llegó a su límite".
+- R1: 14 + 8 + 11 + 1 del Verificador = 34.
+- R2, R10: 1.260 mensajes de prosa y revisión; de los 18 desacuerdos se quitó 1 (id 1135) y 17
+  quedaron.
+- R4: primera lectura del Intérprete (239/239) separada del estricto del sistema (220).
+- R5, R6, M1: límites nuevos (vocabulario compartido, E2 abierto, redactado sellado 3 visto).
+- R8: `scripts/curvas_d4.py` rehace la figura en escala logarítmica con media móvil; el texto
+  dice que en la época 2 la pérdida de entrenamiento baja a ~0,002 y la de validación casi no
+  cambia.
+- R9, M3: por qué el D3 saca 83 % aquí; n de cada subbloque en la cabecera de la tabla.
+- M2: la división 14/8/11/1 queda citada a `PLAN_D4.md`; no se escribió un script nuevo.
+- Redacción: se aplicaron los puntos del revisor que coinciden con lo anterior, más E1/E2
+  definidos, "v4, la versión final del D3", "estricto" definido en el README y el caso "edo"
+  explicado.
+
+`PROTOCOLO_D4.md` conserva la frase "ve en el prompt los mismos datos" porque es el protocolo
+registrado antes de entrenar y no se edita. El PDF corregido es el que vale.
+Compilado con tectonic: una página.

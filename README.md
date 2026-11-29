@@ -859,26 +859,44 @@ Resolvedor, el Verificador y las dos herramientas son los mismos. Se carga un so
 en 4 bits y el adaptador se enciende solo en las llamadas del Intérprete
 ([`scripts/modelo_d4.py`](scripts/modelo_d4.py)). B y C siguen con la base.
 
-Se ajustó el Intérprete porque ahí estaba el error que quedaba. En un piloto de 60 casos de
-desarrollo con prosa más variada, el D3 acertó 52 y los errores venían del Intérprete: leía "este
-segundo semestre" como el próximo y no reconocía apodos de ramos. El prompt ya definía el período
-con fechas y traía 4 ejemplos. Con 40 ejemplos el prompt pasa los 4.096 tokens de Phi-3.5 y el
-modelo escribe basura en 20 de 60 casos. El detalle está en `PLAN_D4.md`.
+Se ajustó el Intérprete porque es el agente que puede corregir el error que quedaba. Los 34
+errores del D3 en sus 330 casos de prueba se reparten en 14 referencias ambiguas por
+construcción, 8 del Resolvedor (una regla de una línea en código los corrige), 11 del Intérprete
+y 1 del Verificador. En un piloto de 60 casos de desarrollo con prosa más variada, el D3 acertó
+52 y los errores venían del Intérprete, que leía "este segundo semestre" como el próximo y no
+reconocía apodos de ramos. El prompt ya definía el período con fechas y traía 4 ejemplos. Con 40
+ejemplos el prompt mide 4.031 tokens. Al generar pasa de 4.096, donde Phi-3.5 cambia la escala
+de posiciones (LongRoPE), y en nuestra configuración escribió basura en 20 de 60 casos. El
+detalle está en `PLAN_D4.md`.
 
 ## Datos y entrenamiento
 
 | bloque | pares | de dónde sale |
 |---|---|---|
-| prosa variada, 6 estilos | 1.199 | casos del generador, mensaje escrito por subagentes de Claude |
+| prosa variada, 6 estilos | 1.199 | casos del generador, mensaje escrito por subagentes de Claude Opus 5.5 |
 | plantillas del generador | 150 | el generador del D1 |
 | turnos de revisión | 60 | la entrada trae un rechazo del Verificador |
 | sin asignatura | 20 | mensaje de Claude, salida `sin_ramo` |
 | **total** | **1.429** | 1.286 de entrenamiento y 143 de validación |
 
+Los mensajes los escribieron 21 subagentes de Claude Opus 5.5 (Anthropic, `claude-opus-5-5`),
+con la instrucción de [`datos/entrenamiento_d4/INSTRUCCION.md`](datos/entrenamiento_d4/INSTRUCCION.md).
 Las etiquetas (ramo, período y ramos de contexto) salen del caso del generador, no de un modelo.
 Cada redactor declaró las palabras exactas del ramo y del período, y un script exigió que
-estuvieran literalmente en el mensaje. El equipo revisó a mano 120 pares al azar en dos muestras
-(`datos/entrenamiento_d4/revision_manual/`). Los datos están en
+estuvieran literalmente en el mensaje, en los 1.260 mensajes de prosa y de revisión. Un lector a
+ciegas (Claude Opus 5.5, que ve solo el mensaje) coincidió con la etiqueta en 1.242. De los 18
+desacuerdos, 1 se quitó de los datos y 17 quedaron (13 eran solo dudas del lector).
+
+Revisión a mano (`datos/entrenamiento_d4/revision_manual/`): dos integrantes revisaron 120 pares
+al azar en dos muestras de 60, 30 cada uno por muestra. En la primera, uno marcó 7 como
+incorrectas, 4 por apodos que no son nombres de ramo ("estratégica", "calidad") y 3 por mensajes
+mal redactados. En las 7 la etiqueta copia las palabras del mensaje. La regla fijada antes de
+revisar (encabezado de `scripts/lector_entrenamiento_d4.py`) pedía, con 2 o más incorrectas,
+revisar 60 más y corregir la instrucción. Se revisaron 60 más, con una opción nueva ("suena raro
+pero se entiende"), y dieron 0 incorrectas y 4 que suenan raro. La instrucción no se corrigió y
+los 7 pares quedaron en los datos (ids 166, 274, 590, 785, 791, 934 y 1095).
+
+Los datos están en
 [`datos/entrenamiento_d4/`](datos/entrenamiento_d4/) y la separación con la prueba en
 `separacion.json`: ningún par comparte historial y consulta con un caso de prueba, y ninguna
 pregunta es igual ni casi igual a una de prueba (difflib máximo 0,848).
@@ -887,16 +905,21 @@ QLoRA con la base en NF4 congelada, LoRA de rango 16, alpha 32 y dropout 0,05 en
 lineales (25,2 millones de parámetros entrenables). Learning rate 2e-4, batch efectivo 8, fp16,
 pérdida solo sobre la respuesta. 2 épocas, 322 pasos, 114 minutos en una T4 de Colab. Las dos
 épocas acertaron 55 de 60 en el piloto y la regla del protocolo eligió por la pérdida de
-validación la segunda (0,0113 contra 0,0127). Configuración, historial y curvas en
-[`resultados/entrenamiento_d4/`](resultados/entrenamiento_d4/).
+validación la segunda (0,0113 contra 0,0127). En la segunda época la pérdida de entrenamiento
+baja a cerca de 0,002 y la de validación casi no cambia. Configuración (con semilla y versiones),
+historial y curvas en [`resultados/entrenamiento_d4/`](resultados/entrenamiento_d4/). La figura
+del documento, en escala logarítmica, sale de `python scripts/curvas_d4.py`.
 
 ## Resultados en 239 casos sellados
 
 La prueba se selló el 24 de noviembre, antes de generar los datos de entrenamiento (sha256 en
 [`datos/prueba_d4/SELLO.txt`](datos/prueba_d4/SELLO.txt)). Son 60 casos de plantilla y 179
-redactados por subagentes de Claude que no vieron el sistema ni los datos de entrenamiento. Se
-corrió una vez, con el adaptador bajado de Hugging Face en la revisión publicada y su sha256
-comprobado. Acierto conjunto (decisión y regla):
+redactados por 3 subagentes de Claude Opus 5.5 que no vieron el sistema ni los datos de
+entrenamiento. Se corrió una vez, con el adaptador bajado de Hugging Face en la revisión publicada
+y su sha256 comprobado. Acierto conjunto (decisión y regla). En las columnas de período la
+pregunta dice para qué semestre es y la respuesta correcta depende de eso. La prueba concentra
+esos casos (120 de 179 redactados), por eso aquí el D3 acierta 83 % y no el 91 % de su réplica.
+"Estricto" cuenta los casos en que el sistema termina con el ramo y el período correctos:
 
 | | plantilla (60) | período actual (60) | período próximo (60) | otras redactadas (59) | **239** | estricto |
 |---|---|---|---|---|---|---|
@@ -910,10 +933,13 @@ comprobado. Acierto conjunto (decisión y regla):
 Contra el D3, el D4 gana 26 casos y pierde 1 (McNemar exacto bilateral, p = 4,2·10⁻⁷). 18 de
 los 26 piden un ramo para este semestre mientras cursan su prerrequisito. Contra el control, gana
 11 y pierde 1 (p = 0,006). El control es el D3 con el mismo prompt y 27 ejemplos de los datos de
-entrenamiento, los que caben bajo 3.600 tokens. También mejora al D3 (214), pero usa 6.130 tokens
-por caso contra 3.296 del D4. El Intérprete ajustado leyó bien el período en los 239 casos (D3
-212, control 227). El caso que el D4 pierde es "edo" (Ecuaciones Diferenciales): el D3 lo
-leyó como "edoc" y acertó.
+entrenamiento, los que caben bajo 3.600 tokens. El ajuste se entrenó con 1.286. El control
+también mejora al D3 (214, gana 22 y pierde 7, p = 0,008), así que mostrar más ejemplos ayuda,
+pero usa 6.130 tokens por caso contra 3.296 del D4. La primera lectura del Intérprete ajustado
+trae el período bien en 239 de 239 casos (D3 212, control 227). El caso que el D4 pierde
+(redactado 146) pregunta por "edo", Ecuaciones Diferenciales. El Intérprete del D3 copió la
+mención como "edoc" y el sistema llegó al ramo correcto. El ajustado copió "edo" y el sistema
+terminó en otro ramo.
 
 ## Caso de falla
 
@@ -921,8 +947,12 @@ Redactado 18: "buenas, estoy cursando calculo 2, podre tomar calculo 3 el proxim
 falta algo?". Lo correcto es `condicional`. El Intérprete ajustado extrae bien "calculo 3" y "el
 proximo semestre", y el Resolvedor elige Cálculo III. El Verificador, que no se ajustó, lo
 rechaza: "el estudiante menciona cursar calculo 2, no calculo 3". El Intérprete cambia la
-consulta a "calculo 2" y el sistema responde `no / R-YA-CURSADA`. El D3 y el control terminan en
-la misma respuesta. Traza completa en
+consulta a "calculo 2". Tras un segundo rechazo, el Verificador acepta Cálculo II y el sistema
+responde `no / R-YA-CURSADA`. El D3 y el control siguen el mismo camino y fallan igual. Los datos
+de entrenamiento traían 30 turnos de revisión cuya respuesta correcta era mantener la lectura
+ante un rechazo equivocado (16 de período y 14 de ramo), y el adaptador no aprendió a hacerlo. El
+redactado 129 falla por lo mismo con el período: "en marzo" se lee bien como próximo, el
+Verificador lo rechaza y el Intérprete pasa a actual. Traza completa en
 `resultados/prueba_d4/agentes/agentes__Phi-3.5-mini-instruct+A-lora-99262ad__completo__d4_redactados.traza.jsonl`,
 caso 18 (`python scripts/ver_traza.py <ese archivo> 18`).
 
@@ -946,8 +976,8 @@ celdas 1 a 3 se corrieron antes de grabar. Lo que se graba:
    redactado 1, con los dos Intérpretes. Ambos responden `no / 580321`. Su traza está en
    [`trazas/en_vivo_d4.jsonl`](trazas/en_vivo_d4.jsonl).
 
-Los casos 1 y 18 salen de reglas fijas, no se eligieron por cómo se ven: el primer redactado, en
-orden de `id_d4`, que el D3 falla y el D4 acierta, y el primero que el D4 falla.
+Los dos casos se eligieron con una regla fija. El 1 es el primer redactado, en orden de `id_d4`,
+que el D3 falla y el D4 acierta. El 18 es el primero que el D4 falla.
 
 ## Reproducir el D4
 
@@ -975,11 +1005,20 @@ Con GPU, en una T4 de Colab:
 
 ## Límites
 
-- Claude escribió la prosa de entrenamiento y la de prueba, con casos e instrucciones distintos.
+- Claude Opus 5.5 escribió la prosa de entrenamiento y la de prueba, con casos e instrucciones
+  distintos. No hay casos repetidos, pero el vocabulario se parece. Por ejemplo, "segundo
+  semestre" aparece en 45 pares de entrenamiento. La mejora está medida sobre mensajes escritos
+  por un modelo, y no hay mensajes de estudiantes reales.
+- E2 sigue abierto. 14 de los 15 errores del D4 son de ramo ("edo", "pcp", "cálculo 3" y
+  referencias ambiguas de plantilla) y 1 de período. El ajuste corrigió la lectura del período.
+  La identificación del ramo quedó igual.
 - El sistema no modela en qué semestre se dicta cada ramo. Con la oferta real
   ([`datos/OFERTA_RAMOS.xlsx`](datos/OFERTA_RAMOS.xlsx)), 52 de las 129 respuestas afirmativas
   de la prueba serían "no se dicta".
-- Las etiquetas las genera el mismo motor de reglas que usa T2.
+- Las etiquetas las genera el mismo motor de reglas que usa T2, así que un error del motor no se
+  vería en la prueba.
+- Al validar `analisis_d4.py`, Claude vio el texto de 1 de los 179 redactados sellados (`id_d4`
+  3) antes de correr la prueba, con el sistema, los datos y el control ya fijados.
 
 ---
 
