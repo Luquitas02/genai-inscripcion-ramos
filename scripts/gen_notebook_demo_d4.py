@@ -91,7 +91,7 @@ Mirar la línea 2. El Intérprete base copia bien la frase, pero la clasifica co
 período el motor de reglas supone que Administración ya estará aprobada y responde `condicional`.
 """),
     code("""# 4a · Intérprete base
-demo_d4.parte(modelo, 0)"""),
+demo_d4.parte(modelo, 0);"""),
     md("""## Parte 2 · El Intérprete ajustado (sistema del D4), la misma entrada
 
 La misma pregunta y el mismo historial, ahora con el adaptador QLoRA encendido. Solo cambia el
@@ -104,7 +104,7 @@ Este es el error que se buscó corregir. En la prueba sellada, el D4 gana 26 cas
 pierde 1 (224 contra 199 de 239).
 """),
     code("""# 4b · Intérprete ajustado
-demo_d4.parte(modelo, 1)"""),
+demo_d4.parte(modelo, 1);"""),
     md("""## Parte 3 · Un caso donde el D4 falla
 
 Redactado 18: "estoy cursando calculo 2, ¿podré tomar calculo 3 el próximo semestre?". La
@@ -118,14 +118,14 @@ Cálculo II (**no**, ya la está cursando).
 El ajuste mejoró al Intérprete, pero no protege al sistema de los errores de otro agente.
 """),
     code("""# 4c · caso de falla
-demo_d4.parte(modelo, 2)"""),
+demo_d4.parte(modelo, 2);"""),
     md("""## Comprobación
 
 Cada salida del modelo de las tres partes se comparó con la traza guardada de la prueba sellada.
 Si todas dicen `= guardada`, lo que se vio en el video es lo que se midió en la prueba.
 """),
     code("""# 4d · resultado
-demo_d4.resumen()"""),
+demo_d4.resumen();"""),
     md("""## Parte 4 · Una pregunta escrita en el momento
 
 Una pregunta que no está en ningún conjunto de datos, sobre el historial del redactado 1 (el
@@ -134,7 +134,7 @@ ajustado. Como no tiene etiqueta, se muestra la decisión de cada uno, sin marca
 """),
     code("""# 5 · pregunta en vivo
 PREGUNTA = 'hola, ando con administración, ¿alcanzo a meter marketing todavía este semestre?'
-demo_d4.en_vivo(modelo, PREGUNTA)"""),
+demo_d4.en_vivo(modelo, PREGUNTA);"""),
     code("""# 6 · descarga la traza de la pregunta en vivo
 from google.colab import files
 files.download('/content/proyecto/trazas/en_vivo_d4.jsonl')"""),
